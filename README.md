@@ -41,7 +41,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download `AtmosAutoSwitch-1.3.6-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
+1. Download `AtmosAutoSwitch-1.3.7-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
@@ -63,3 +63,11 @@ You can also choose Voice or Custom 1–3. Rules use the executable name. The fo
 ## Build
 
 Run `build.cmd` from the checked-out repository on 64-bit Windows. It uses the system .NET Framework compiler and creates `dist\AtmosAutoSwitch.exe`. No NuGet packages are required.
+
+## License
+
+Copyright © 2026 Volodymyr Kikena
+
+Atmos AutoSwitch is licensed under the [GNU General Public License version 3](LICENSE) (`GPL-3.0-only`). Keep copyright and license notices when redistributing it. Provide corresponding source for binaries as required by GPLv3. This software comes without warranty.
+
+The optional [NirSoft SVCL](https://www.nirsoft.net/utils/sound_volume_command_line.html) utility in the `spatial` folder has separate terms. GPLv3 does not cover SVCL. Do not sell the archive containing SVCL or include SVCL in a commercial product. See [NOTICE.txt](NOTICE.txt) and the included `spatial/readme.txt`.
