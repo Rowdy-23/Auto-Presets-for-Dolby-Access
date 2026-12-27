@@ -6,6 +6,16 @@ Switch **Dolby Access** profiles automatically when you move between a movie, a 
 
 **This independent utility works exclusively with Dolby Access.** It does not install Dolby Atmos, provide a license or change the Windows spatial sound provider. It is not affiliated with Dolby Laboratories.
 
+## Screenshots
+
+| Dark | Light |
+| --- | --- |
+| [![Application rules in dark mode](docs/screenshots/en-dark.png)](docs/screenshots/en-dark.png) | [![Application rules in light mode](docs/screenshots/en-light.png)](docs/screenshots/en-light.png) |
+
+Use the moon, sun or computer icon to choose **Dark**, **Light** or **System**. Dark is the default. Select **Save** to keep the theme or **Cancel** to undo the preview.
+
+The rules table shows app and game titles when available. The utility checks local Steam manifests, known app names and executable metadata. Hover over a name to see the executable or double-click to edit it. Matching still uses the executable name.
+
 ## Before you start
 
 - Windows 11 x64 with .NET Framework 4.8. **One monitor is enough.** With multiple displays, the utility prefers a secondary screen for new windows.

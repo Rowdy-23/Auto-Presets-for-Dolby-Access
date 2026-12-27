@@ -15,6 +15,12 @@ internal static class T {
     }
     static string Pick(params string[] values) { return values[index]; }
     internal static string[] Profiles { get { return new[]{Game,Movie,Music,Voice,Custom1,Custom2,Custom3}; } }
+    internal static string Theme { get { return Pick("Тема","Theme","Design","Motyw","Thème","Tema"); } }
+    internal static string[] Modes { get { return new[]{
+        Pick("Темна","Dark","Dunkel","Ciemny","Sombre","Oscuro"),
+        Pick("Світла","Light","Hell","Jasny","Clair","Claro"),
+        Pick("Системна","System","System","Systemowy","Système","Sistema")
+    }; } }
     internal static string Idle { get { return Pick("Очікую на програму","Waiting for an app","Warte auf eine App","Oczekiwanie na aplikację","En attente d’une application","Esperando una aplicación"); } }
     internal static string NoDisplay { get { return Pick("Немає доступного екрана","No display available","Kein Bildschirm verfügbar","Brak dostępnego ekranu","Aucun écran disponible","No hay pantalla disponible"); } }
     internal static string Manual { get { return Pick("Вручну","Manual","Manuell","Ręcznie","Manuel","Manual"); } }
@@ -33,7 +39,7 @@ internal static class T {
     internal static string Startup { get { return Pick("Запускати утиліту разом із Windows","Start with Windows","Mit Windows starten","Uruchamiaj z systemem Windows","Démarrer avec Windows","Iniciar con Windows"); } }
     internal static string Rules { get { return Pick("Правила програм","App rules","App-Regeln","Reguły aplikacji","Règles par application","Reglas por aplicación"); } }
     internal static string Delay { get { return Pick("Затримка, с","Delay (s)","Verzögerung (s)","Opóźnienie (s)","Délai (s)","Retardo (s)"); } }
-    internal static string App { get { return Pick("Програма (.exe)","Application (.exe)","Anwendung (.exe)","Aplikacja (.exe)","Application (.exe)","Aplicación (.exe)"); } }
+    internal static string App { get { return Pick("Програма","Application","Anwendung","Aplikacja","Application","Aplicación"); } }
     internal static string Profile { get { return Pick("Профіль","Profile","Profil","Profil","Profil","Perfil"); } }
     internal static string Add { get { return Pick("Додати .exe…","Add .exe…",".exe hinzufügen…","Dodaj .exe…","Ajouter un .exe…","Añadir .exe…"); } }
     internal static string Files { get { return Pick("Програми Windows","Windows apps","Windows-Apps","Aplikacje Windows","Applications Windows","Aplicaciones de Windows"); } }
