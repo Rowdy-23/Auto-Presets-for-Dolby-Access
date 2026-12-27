@@ -248,7 +248,7 @@ class Options:Form {
    using(var stream=typeof(Options).Assembly.GetManifestResourceStream("Logo.ico"))
     return stream==null?Icon.ExtractAssociatedIcon(Application.ExecutablePath):new Icon(stream,48,48);
  }
- Label hint,count,heading;
+ Label hint,count,heading,versionLabel;
  SoundIndicator atmosState;
  public void UpdateIndicators(){
    if(IsDisposed)return;
@@ -276,6 +276,7 @@ class Options:Form {
  void PaintTheme(){
    Skin.Night=Skin.Dark(modes[mode]);BackColor=Skin.Bg;ForeColor=Skin.Ink;
    foreach(Control c in Controls)if(c is Label){c.BackColor=Skin.Bg;c.ForeColor=Skin.Ink;}
+   versionLabel.ForeColor=Skin.Pair(0x707C8F,0x7D8898);
    status.ForeColor=Skin.Muted;hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
    heading.Width=TextRenderer.MeasureText(T.Rules,heading.Font).Width+3;
    count.Location=new Point(heading.Right+9,281);
@@ -375,7 +376,9 @@ class Options:Form {
    app=p;var c=p.cfg;Text="Atmos AutoSwitch";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
    DoubleBuffered=true;
    Font=new Font("Segoe UI",10);ClientSize=new Size(880,770);PreferredWindow=Size;
-   Txt("Atmos AutoSwitch",85,16,395,39,17,true);
+   var title=Txt("Atmos AutoSwitch",85,16,395,39,17,true);
+   title.Width=TextRenderer.MeasureText(title.Text,title.Font).Width+3;
+   versionLabel=Txt("v"+typeof(Pilot).Assembly.GetName().Version.ToString(3),title.Right+3,29,86,21,8.5f);
    status=Txt("",101,51,368,27,9.5f);status.AutoEllipsis=true;
    mode=Math.Max(0,Array.IndexOf(modes,c.Theme));
    string[] symbols={"\uE708","\uE706","\uE7F8"};
