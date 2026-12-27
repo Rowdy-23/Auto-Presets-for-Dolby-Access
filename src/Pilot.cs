@@ -173,10 +173,21 @@ class Pilot:ApplicationContext {
   options.AutoScroll=true;
   options.Size=new Size(Math.Min(options.PreferredWindow.Width,a.Width),Math.Min(options.PreferredWindow.Height,a.Height));
   options.Location=new Point(a.Left+(a.Width-options.Width)/2,a.Top+(a.Height-options.Height)/2);
-  options.Show();options.WindowState=FormWindowState.Normal;options.Activate();options.RefreshStatus();
+  options.Show();options.WindowState=FormWindowState.Normal;options.Activate();options.RefreshStatus();ExplainSwitching();
  }
  public void StyleMenu(){Skin.Menu(tray.ContextMenuStrip);}
- public Pilot(bool show){
+ string NoticeFile {get{return Path.Combine(Config.Folder,"access-notice-v1.seen");}}
+ bool noticePending;
+ void ExplainSwitching(){
+  if(!noticePending||options==null||!options.Visible)return;
+  timer.Stop();
+  try{
+    using(var notice=new SwitchNotice())notice.ShowDialog(options);
+    noticePending=false;
+    try{File.WriteAllText(NoticeFile,"1");}catch(Exception ex){Log(ex.Message);}
+  }finally{timer.Start();}
+ }
+ public Pilot(bool show,bool explain=false){
   cfg=Config.Load();Skin.Night=Skin.Dark(cfg.Theme);T.Use(cfg.Language);status=T.Idle;
   var menu=new ContextMenuStrip();menu.Font=new Font("Segoe UI",10);
   var edit=menu.Items.Add(T.Settings,null,(s,e)=>Settings());
@@ -194,7 +205,9 @@ class Pilot:ApplicationContext {
    if(options!=null&&!options.IsDisposed){options.SyncTheme();options.UpdateIndicators();}
    else if(cfg.Theme=="system"&&Skin.Dark("system")!=Skin.Night){Skin.Night=!Skin.Night;StyleMenu();}
    Tick();}catch(Exception ex){Log(ex.Message);}};timer.Start();
+  noticePending=explain&&!File.Exists(NoticeFile);
   if(show)Settings();
+  else if(noticePending)tray.ShowBalloonTip(10000,"Atmos AutoSwitch",T.Notice,ToolTipIcon.Info);
  }
  static EventWaitHandle signal;
  [STAThread]static void Main(string[] args){
@@ -203,9 +216,23 @@ class Pilot:ApplicationContext {
   using(var m=new Mutex(true,@"Local\PresetPilot_Dolby_1",out fresh)){
    signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\PresetPilot_Show_1");
    if(!fresh){if(!args.Contains("/tray"))signal.Set();return;}
-   try{Application.Run(new Pilot(!args.Contains("/tray")));}catch(Exception e){Log(e.ToString());}
+   try{Application.Run(new Pilot(!args.Contains("/tray"),true));}catch(Exception e){Log(e.ToString());}
   }
  }
+}
+internal sealed class SwitchNotice:Form {
+ internal SwitchNotice(){
+   Text="Atmos AutoSwitch";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+   FormBorderStyle=FormBorderStyle.FixedDialog;StartPosition=FormStartPosition.CenterParent;
+   MinimizeBox=MaximizeBox=ShowInTaskbar=false;
+   BackColor=Skin.Bg;ClientSize=new Size(530,280);
+   Controls.Add(new Label{Text=T.NoticeTitle,Font=new Font("Segoe UI",15,FontStyle.Bold),ForeColor=Skin.Accent,Bounds=new Rectangle(22,18,486,40)});
+   Controls.Add(new Label{Text=T.Notice,Font=new Font("Segoe UI",11),ForeColor=Skin.Ink,Bounds=new Rectangle(23,68,482,94)});
+   Controls.Add(new Label{Text=T.AlreadyOpen,Font=new Font("Segoe UI",10),ForeColor=Skin.Muted,Bounds=new Rectangle(23,166,482,48)});
+   var ok=new ActionButton{Text="OK",Primary=true,Font=new Font("Segoe UI",10,FontStyle.Bold),Bounds=new Rectangle(379,220,126,38),DialogResult=DialogResult.OK};
+   Controls.Add(ok);AcceptButton=ok;
+ }
+ protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);Skin.Caption(Handle);}
 }
 class Options:Form {
  public Size PreferredWindow {get; private set;}
@@ -239,6 +266,7 @@ class Options:Form {
     g.DrawLine(p,24,701,856,701);
   }
   Skin.Round(g,new Rectangle(24,323,832,312),11,Skin.Panel,Skin.Line);
+  Skin.Symbol(g,"\uE946",36,734,Skin.Accent,13);
   g.DrawIcon(headerIcon,new Rectangle(24,22,48,48));
   using(var b=new SolidBrush(auto.Checked?Skin.Accent:Skin.Muted))g.FillEllipse(b,90,62,7,7);
   Skin.Round(g,new Rectangle(741,281,115,32),8,Skin.Panel,Skin.Line);
@@ -248,7 +276,7 @@ class Options:Form {
  void PaintTheme(){
    Skin.Night=Skin.Dark(modes[mode]);BackColor=Skin.Bg;ForeColor=Skin.Ink;
    foreach(Control c in Controls)if(c is Label){c.BackColor=Skin.Bg;c.ForeColor=Skin.Ink;}
-   status.ForeColor=hint.ForeColor=Skin.Muted;count.ForeColor=Skin.Accent;
+   status.ForeColor=Skin.Muted;hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
    heading.Width=TextRenderer.MeasureText(T.Rules,heading.Font).Width+3;
    count.Location=new Point(heading.Right+9,281);
    count.BackColor=Skin.Selected;
@@ -402,7 +430,7 @@ class Options:Form {
    Btn(()=>T.Remove,356,649,180,false,()=>{if(grid.CurrentRow!=null)grid.Rows.RemoveAt(grid.CurrentRow.Index);});
    atmosState=new SoundIndicator(24,"Dolby Atmos","\uE7F6");
    Controls.Add(atmosState);
-   hint=Txt(()=>T.Hint,24,706,546,58,9);
+   hint=Txt(()=>T.Hint,53,706,526,58,9);
    Btn(()=>T.Cancel,590,716,120,false,()=>Close());
    Btn(()=>T.Save,720,716,136,true,Save);
    language.SelectionChangeCommitted+=(s,e)=>ChangeLanguage();

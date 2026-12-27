@@ -54,7 +54,22 @@ internal static class T {
     internal static string Files { get { return Pick("Програми Windows","Windows apps","Windows-Apps","Aplikacje Windows","Applications Windows","Aplicaciones de Windows"); } }
     internal static string NewRow { get { return Pick("Новий рядок","New row","Neue Zeile","Nowy wiersz","Nouvelle ligne","Nueva fila"); } }
     internal static string Remove { get { return Pick("Прибрати правило","Remove rule","Regel entfernen","Usuń regułę","Supprimer la règle","Eliminar regla"); } }
-    internal static string Hint { get { return Pick("Dolby Access відкриється на час перемикання й закриється автоматично.\nЯкщо ти відкрив вікно сам, воно залишиться відкритим.","Dolby Access opens briefly to switch profiles.\nIf you opened it yourself, it stays open.","Dolby Access öffnet sich kurz zum Profilwechsel.\nWenn du es selbst geöffnet hast, bleibt es offen.","Dolby Access otworzy się na chwilę, aby przełączyć profil.\nJeśli aplikacja była już otwarta, pozostanie otwarta.","Dolby Access s’ouvre brièvement pour changer de profil.\nSi vous l’avez ouvert vous-même, il reste ouvert.","Dolby Access se abre brevemente para cambiar de perfil.\nSi ya estaba abierto, seguirá abierto."); } }
+    internal static string NoticeTitle { get { return Pick("Чому відкривається Dolby Access?","Why does Dolby Access open?","Warum öffnet sich Dolby Access?","Dlaczego otwiera się Dolby Access?","Pourquoi Dolby Access s’ouvre-t-il ?","¿Por qué se abre Dolby Access?"); } }
+    internal static string Notice { get { return Pick(
+        "Щоб змінити профіль, Atmos AutoSwitch може на кілька секунд відкрити Dolby Access. Це нормальна частина перемикання. Після успішної зміни профілю вікно автоматично закриється.",
+        "Atmos AutoSwitch may open Dolby Access for a few seconds to switch profiles. This is expected. Once the switch succeeds, the window closes automatically.",
+        "Zum Profilwechsel kann Atmos AutoSwitch Dolby Access für einige Sekunden öffnen. Das ist normal. Nach erfolgreichem Wechsel schließt sich das Fenster automatisch.",
+        "Atmos AutoSwitch może na kilka sekund otworzyć Dolby Access, aby zmienić profil. To normalne. Po pomyślnej zmianie okno zamknie się automatycznie.",
+        "Atmos AutoSwitch peut ouvrir Dolby Access quelques secondes pour changer de profil. C’est normal. Une fois le profil appliqué, la fenêtre se ferme automatiquement.",
+        "Atmos AutoSwitch puede abrir Dolby Access durante unos segundos para cambiar de perfil. Es normal. Una vez aplicado el perfil, la ventana se cierra automáticamente."); } }
+    internal static string AlreadyOpen { get { return Pick("Якщо Dolby Access уже відкрито, вікно залишиться відкритим.","If Dolby Access is already open, it stays open.","War Dolby Access bereits geöffnet, bleibt das Fenster offen.","Jeśli Dolby Access był już otwarty, pozostanie otwarty.","Si Dolby Access était déjà ouvert, il le restera.","Si Dolby Access ya estaba abierto, seguirá abierto."); } }
+    internal static string Hint { get { return Pick(
+        "Для зміни профілю Dolby Access відкриється на кілька секунд і закриється.",
+        "Dolby Access opens for a few seconds to switch profiles, then closes.",
+        "Zum Profilwechsel öffnet sich Dolby Access kurz und schließt sich wieder.",
+        "Przy zmianie profilu Dolby Access otwiera się na kilka sekund i zamyka.",
+        "Dolby Access s’ouvre quelques secondes pour changer de profil, puis se ferme.",
+        "Dolby Access se abre unos segundos para cambiar de perfil y luego se cierra.")+"\n"+AlreadyOpen; } }
     internal static string Cancel { get { return Pick("Скасувати","Cancel","Abbrechen","Anuluj","Annuler","Cancelar"); } }
     internal static string Save { get { return Pick("Зберегти","Save","Speichern","Zapisz","Enregistrer","Guardar"); } }
     internal static string Game { get { return Pick("Ігри","Game","Spiel","Gry","Jeu","Juego"); } }
