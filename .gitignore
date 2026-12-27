@@ -1,0 +1,9 @@
+dist/
+.vs/
+*.exe
+*.log
+*.bak
+*.user
+settings.xml
+*.pdb
+*.zip
