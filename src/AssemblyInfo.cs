@@ -1,6 +1,6 @@
 using System.Reflection;
-[assembly: AssemblyTitle("Auto Presets for Dolby Access")]
-[assembly: AssemblyProduct("Auto Presets for Dolby Access")]
-[assembly: AssemblyDescription("Independent Windows tray utility for Dolby Access profile switching")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyTitle("Atmos AutoSwitch")]
+[assembly: AssemblyProduct("Atmos AutoSwitch")]
+[assembly: AssemblyDescription("Automatic Dolby Atmos for Headphones and Dolby Access preset switching")]
+[assembly: AssemblyVersion("1.3.5.0")]
+[assembly: AssemblyFileVersion("1.3.5.0")]

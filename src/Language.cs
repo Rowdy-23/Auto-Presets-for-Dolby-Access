@@ -14,6 +14,15 @@ internal static class T {
         index = Resolve(code, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) - 1;
     }
     static string Pick(params string[] values) { return values[index]; }
+    internal static string AtmosState(bool on){return on?
+        Pick("увімкнено","on","ein","włączony","activé","activo"):
+        Pick("вимкнено","off","aus","wyłączony","désactivé","inactivo");}
+    internal static string Unknown {get{return Pick("невідомо","unknown","unbekannt","nieznany","inconnu","desconocido");}}
+    internal static string[] AtmosModes { get { return new[]{
+        Pick("Без змін","Unchanged","Unverändert","Bez zmian","Inchangé","Sin cambios"),
+        Pick("Увімкнути","On","Ein","Włącz","Activer","Activar"),
+        Pick("Вимкнути","Off","Aus","Wyłącz","Désactiver","Desactivar")}; } }
+    internal static string AtmosError { get { return Pick("Перевірте SVCL і пристрій","Check SVCL and audio device","SVCL und Gerät prüfen","Sprawdź SVCL i urządzenie","Vérifiez SVCL et la sortie","Revisa SVCL y el dispositivo"); } }
     internal static string[] Profiles { get { return new[]{Game,Movie,Music,Voice,Custom1,Custom2,Custom3}; } }
     internal static string Theme { get { return Pick("Тема","Theme","Design","Motyw","Thème","Tema"); } }
     internal static string[] Modes { get { return new[]{

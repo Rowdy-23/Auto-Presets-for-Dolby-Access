@@ -18,6 +18,7 @@ static class Skin {
     internal static Color Accent {get{return Pair(0x5be1bf,0x006c5c);}}
     internal static Color OnAccent {get{return Pair(0x072820,0xffffff);}}
     internal static Color Selected {get{return Pair(0x1c393b,0xdbf5ef);}}
+    internal static Color SpatialMark(int i){return i==1?Accent:i==2?Mark(1):Muted;}
     internal static Color Mark(int p){
         switch(p){case 0:return Pair(0xc2a6ff,0x6734aa);case 1:return Pair(0x83c7ff,0x125d98);
           case 2:return Pair(0x60e5b3,0x006742);case 3:return Pair(0xffbf7a,0x9c5005);
@@ -151,7 +152,7 @@ class RulesTable:DataGridView{
             Skin.Text(g,Titles.Name(Pilot.Normalize(Convert.ToString(e.Value)),Rows[e.RowIndex].Cells[0].Tag as string),Font,new Rectangle(r.X+44,r.Y,r.Width-54,r.Height),ink);
         }else{
             int i=e.Value is int?(int)e.Value:0;
-            var c=Skin.Mark(i);string s=Convert.ToString(e.FormattedValue);
+            var c=e.ColumnIndex==2?Skin.SpatialMark(i):Skin.Mark(i);string s=Convert.ToString(e.FormattedValue);
             int width=Math.Min(r.Width-46,TextRenderer.MeasureText(s,Font).Width+36);
             var chip=new Rectangle(r.Left+14,r.Top+(r.Height-26)/2,width,26);
             if(width>30){
@@ -163,5 +164,36 @@ class RulesTable:DataGridView{
         }
         using(var pen=new Pen(Skin.Line))g.DrawLine(pen,r.Left,r.Bottom-1,r.Right,r.Bottom-1);
         e.Handled=true;
+    }
+}
+
+sealed class SoundIndicator : Control {
+    readonly string title,glyph;
+    bool? active;
+    public SoundIndicator(int x,string name,string symbol){
+        title=name;glyph=symbol;
+        Bounds=new Rectangle(x,90,832,56);
+        Font=new Font("Segoe UI",12,FontStyle.Bold);
+        AccessibleRole=AccessibleRole.StaticText;
+        DoubleBuffered=true;TabStop=false;
+    }
+    public void ShowState(bool? enabled,string state){
+        if(active==enabled&&Text==state)return;
+        active=enabled;Text=state;
+        AccessibleName=title+" "+Text;
+        Invalidate();
+    }
+    protected override void OnPaint(PaintEventArgs e){
+        var g=e.Graphics;g.Clear(Skin.Bg);
+        Color ink=active==true?Skin.Accent:active==false?Skin.Muted:Skin.Mark(3);
+        Skin.Round(g,ClientRectangle,12,active==true?Skin.Selected:Skin.Panel,Color.FromArgb(105,ink));
+        using(var icon=new Font("Segoe MDL2 Assets",16))Skin.Text(g,glyph,icon,new Rectangle(6,5,46,46),ink,true);
+        Skin.Text(g,title,Font,new Rectangle(52,0,Width-260,56),Skin.Ink);
+        int width=Math.Min(178,Math.Max(98,TextRenderer.MeasureText(Text,Font).Width+46));
+        int x=Width-width-14;
+        Skin.Round(g,new Rectangle(x,10,width,36),18,active==true?ink:Skin.Raised,Color.Empty);
+        var fg=active==true?Skin.OnAccent:ink;
+        using(var b=new SolidBrush(fg))g.FillEllipse(b,x+15,23,10,10);
+        Skin.Text(g,Text,Font,new Rectangle(x+27,10,width-36,36),fg,true);
     }
 }
