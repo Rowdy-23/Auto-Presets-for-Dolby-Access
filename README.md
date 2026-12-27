@@ -8,15 +8,21 @@ Switch **Dolby Access** profiles automatically when you move between a movie, a 
 
 ## Before you start
 
-- Windows 11 x64 with .NET Framework 4.8 and **two active displays**. This release keeps automation on a secondary display.
-- [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) with working headphone profiles. Tested with Dolby Access 3.27.14810.0. The utility's interface is in Ukrainian.
-- Set up your headphones in Dolby Access first. Move its window to the secondary display and open Settings once. You can then close it.
+- Windows 11 x64 with .NET Framework 4.8. **One monitor is enough.** With multiple displays, the utility prefers a secondary screen for new windows.
+- [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) with working headphone profiles. Tested with Dolby Access 3.27.14810.0.
+- Set up your headphones in Dolby Access first. Open its Settings tab once. You can then close it.
+
+## Interface language
+
+Choose **Language** in the upper right to preview Ukrainian, English, German, Polish, French or Spanish. The settings window and tray menu update immediately. **Save** keeps your choice and **Cancel** restores the previous language. The selection only affects this utility.
+
+**English is the default**, including when upgrading from 1.0. Select **Use Windows language** to follow your Windows display language. Unsupported languages fall back to English. To switch from Ukrainian, look for **Мова**, select **English**, then click **Save**.
 
 ## Quick start
 
 1. Download `AutoPresetsForDolbyAccess.exe` from [Releases](../../releases/latest) and keep it in a permanent folder. The executable is unsigned. A build script is included if you prefer compiling locally.
-2. Run the executable. Choose a profile beside each application. Use **Додати .exe…** to add an app and **Зберегти** to save.
-3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Автоматично** to resume automation, or **Вийти** to quit.
+2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save.
+3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
 | Example application | Default profile |
 | --- | --- |
@@ -28,9 +34,9 @@ You can also choose Voice or Custom 1–3. Rules use the executable name. The fo
 
 ## Limits and troubleshooting
 
-- Windows may briefly show Dolby Access or move focus. If the window is on the primary display, move it to the secondary display. Check Dolby Access for onboarding or sign-in prompts if switching fails.
+- Windows may briefly show Dolby Access or move focus. Check Dolby Access for onboarding or sign-in prompts if switching fails.
 - The utility uses Windows UI Automation. A Dolby Access update that changes control IDs can interrupt switching. Steam detection uses the installation path, so add an explicit rule for any missed game.
-- Exit the old Preset Pilot before launching this version. They share a single-instance lock and settings.
+- Exit any running version of Auto Presets or the old Preset Pilot before launching this version. They share a single-instance lock and settings.
 - Settings, backups and a local status log with app names are stored in `%LOCALAPPDATA%\PresetPilot`. The utility sends no telemetry. Optional login startup uses the current user's Run entry named `PresetPilot`. Disable startup before moving or removing the executable.
 
 ## Build
