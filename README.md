@@ -2,9 +2,12 @@
 
 [Download the latest Windows release](../../releases/latest) · [Ukrainian guide](README.uk.md)
 
-Automatically switch **Dolby Atmos for Headphones** and **Dolby Access presets** for each game or app. The Dolby Atmos indicator shows the current headphone mode on the default Windows output. The utility runs in the Windows notification area. It opens Dolby Access when needed, checks the selected profile and closes the window it opened. A window you opened yourself stays open.
+Automatically switch **Dolby Atmos for Headphones** and **Dolby Access presets** for each game or app. The Dolby Atmos indicator shows the current headphone mode on the default Windows output. The utility runs in the Windows notification area.
 
 **This independent utility works exclusively with Dolby Access.** It does not install Dolby Atmos or provide a license. It is not affiliated with Dolby Laboratories.
+
+> [!IMPORTANT]
+> **Why does Dolby Access open by itself?** Atmos AutoSwitch may open Dolby Access for a few seconds to switch profiles. The window closes automatically after a successful switch. If Dolby Access is already open, it stays open. If switching fails, check the status message in Atmos AutoSwitch.
 
 ## Per-game Dolby Atmos
 
@@ -38,7 +41,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download `AtmosAutoSwitch-1.3.5-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
+1. Download `AtmosAutoSwitch-1.3.6-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
