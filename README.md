@@ -1,6 +1,6 @@
 # Auto Presets for Dolby Access
 
-[Українською](README.uk.md) · [Download the latest Windows release](../../releases/latest)
+[Download the latest Windows release](../../releases/latest) · [Ukrainian guide](README.uk.md)
 
 Switch **Dolby Access** profiles automatically when you move between a movie, a game and a music player. The utility runs in the Windows notification area. It opens Dolby Access when needed, checks the selected profile and closes the window it opened. A window you opened yourself stays open.
 
@@ -14,7 +14,7 @@ Switch **Dolby Access** profiles automatically when you move between a movie, a 
 
 ## Interface language
 
-Choose **Language** in the upper right to preview Ukrainian, English, German, Polish, French or Spanish. The settings window and tray menu update immediately. **Save** keeps your choice and **Cancel** restores the previous language. The selection only affects this utility.
+Choose **Language** in the upper right to preview English, Ukrainian, German, Polish, French or Spanish. The settings window and tray menu update immediately. **Save** keeps your choice and **Cancel** restores the previous language. The selection only affects this utility.
 
 **English is the default**, including when upgrading from 1.0. Select **Use Windows language** to follow your Windows display language. Unsupported languages fall back to English. To switch from Ukrainian, look for **Мова**, select **English**, then click **Save**.
 
