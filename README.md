@@ -1,10 +1,18 @@
-# Auto Presets for Dolby Access
+# Atmos AutoSwitch
 
 [Download the latest Windows release](../../releases/latest) · [Ukrainian guide](README.uk.md)
 
-Switch **Dolby Access** profiles automatically when you move between a movie, a game and a music player. The utility runs in the Windows notification area. It opens Dolby Access when needed, checks the selected profile and closes the window it opened. A window you opened yourself stays open.
+Automatically switch **Dolby Atmos for Headphones** and **Dolby Access presets** for each game or app. The Dolby Atmos indicator shows the current headphone mode on the default Windows output. The utility runs in the Windows notification area. It opens Dolby Access when needed, checks the selected profile and closes the window it opened. A window you opened yourself stays open.
 
-**This independent utility works exclusively with Dolby Access.** It does not install Dolby Atmos, provide a license or change the Windows spatial sound provider. It is not affiliated with Dolby Laboratories.
+**This independent utility works exclusively with Dolby Access.** It does not install Dolby Atmos or provide a license. It is not affiliated with Dolby Laboratories.
+
+## Per-game Dolby Atmos
+
+Choose **Dolby Atmos** for each app and save. **Unchanged** keeps the existing preset behavior. **On** selects Dolby Atmos for Headphones. **Off** disables spatial sound and skips profile selection. Add an explicit game rule to override Steam detection.
+
+Windows applies this to the default output, including other apps playing on it. When the rule ends, the utility restores the original format independently of profile restoration. Exit through the tray to restore it before closing. A forced shutdown can leave the last mode active.
+
+The Windows ZIP includes all files from NirSoft SVCL 1.28. If building from source, extract [NirSoft SVCL x64](https://www.nirsoft.net/utils/sound_volume_command_line.html) 1.28 into `spatial` beside the app. The utility checks `spatial\svcl.exe` against SHA-256 `0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38` before running it. Other builds are rejected. Unrecognized Windows endpoint properties stop switching.
 
 ## Screenshots
 
@@ -30,7 +38,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download `AutoPresetsForDolbyAccess.exe` from [Releases](../../releases/latest) and keep it in a permanent folder. The executable is unsigned. A build script is included if you prefer compiling locally.
+1. Download `AtmosAutoSwitch-1.3.5-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
@@ -51,4 +59,4 @@ You can also choose Voice or Custom 1–3. Rules use the executable name. The fo
 
 ## Build
 
-Run `build.cmd` from the checked-out repository on 64-bit Windows. It uses the system .NET Framework compiler and creates `dist\AutoPresetsForDolbyAccess.exe`. No NuGet packages are required.
+Run `build.cmd` from the checked-out repository on 64-bit Windows. It uses the system .NET Framework compiler and creates `dist\AtmosAutoSwitch.exe`. No NuGet packages are required.
