@@ -72,7 +72,35 @@ static class Skin {
         public override Color CheckSelectedBackground{get{return Selected;}}
     }
 }
+enum ToolAction {None, Browse, Manual, Remove, Update}
 class ActionButton:Button {
+    public ToolAction ActionKind;
+    bool pressed;
+    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);pressed=e.Button==MouseButtons.Left;Invalidate();}
+    protected override void OnMouseUp(MouseEventArgs e){base.OnMouseUp(e);pressed=false;Invalidate();}
+    protected override void OnMouseCaptureChanged(EventArgs e){base.OnMouseCaptureChanged(e);pressed=false;Invalidate();}
+    void PaintTool(Graphics g){
+        bool over=Enabled&&hover;
+        Color accent;
+        string symbol;
+        switch(ActionKind){
+          case ToolAction.Browse: symbol="\uE8E5";accent=Skin.Accent;break;
+          case ToolAction.Manual: symbol="\uE70F";accent=Skin.Muted;break;
+          case ToolAction.Remove: symbol="\uE74D";accent=Skin.Pair(0xFF939C,0xB5263E);break;
+          default: symbol="\uE72C";accent=Skin.Mark(1);break;
+        }
+        if(!Enabled)accent=Skin.Muted;
+        Color ink=ActionKind==ToolAction.Manual&&Enabled?Skin.Ink:accent;
+        bool muted=ActionKind==ToolAction.Manual;
+        Skin.Round(g,ClientRectangle,10,Skin.Panel,Skin.Line);
+        Skin.Round(g,ClientRectangle,10,Color.FromArgb(over?(pressed?62:38):muted?0:18,accent),
+          Focused||over?accent:muted?Skin.Line:Color.FromArgb(86,accent));
+        int width=Math.Min(Width-38,TextRenderer.MeasureText(Text,Font).Width+2);
+        int left=(Width-width-24)/2,dy=pressed&&over?1:0;
+        Skin.Symbol(g,symbol,left+8,Height/2+dy,accent,12);
+        Skin.Text(g,Text,Font,new Rectangle(left+24,dy,width,Height),ink,true);
+        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,new Rectangle(5,5,Width-10,Height-10),ink,Skin.Panel);
+    }
     public bool Primary,Chosen;
     public string Glyph="";
     bool hover;
@@ -81,6 +109,7 @@ class ActionButton:Button {
     protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(Parent.BackColor);
+        if(ActionKind!=ToolAction.None){PaintTool(g);return;}
         Color fill=Primary?Skin.Accent:Chosen?Skin.Selected:hover?Skin.Raised:Skin.Panel;
         Color ink=Primary?Skin.OnAccent:Chosen?Skin.Accent:Skin.Ink;
         Skin.Round(g,ClientRectangle,8,fill,Focused||Chosen||hover?Skin.Accent:Skin.Line);

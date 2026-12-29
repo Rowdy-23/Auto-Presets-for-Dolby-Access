@@ -361,6 +361,11 @@ class Options:Form {
  CheckBox Box(Func<string> get,int x,int y,bool value){
   var t=new SwitchBox{Text=get(),Checked=value,Location=new Point(x,y),Size=new Size(374,38),ForeColor=Skin.Ink};Controls.Add(t);translate.Add(()=>t.Text=get());return t;
  }
+ Button ToolButton(ToolAction kind,Func<string> label,int x,int width,Action click){
+   var b=(ActionButton)Btn(label,x,648,width,false,click);
+   b.ActionKind=kind;b.Height=41;b.Font=new Font("Segoe UI Semibold",10);
+   return b;
+ }
  Button Btn(Func<string> get,int x,int y,int w,bool primary,Action click){
   var b=new ActionButton{Text=get(),Primary=primary,Location=new Point(x,y),Size=new Size(w,38)};
   b.Click+=(o,e)=>click();Controls.Add(b);translate.Add(()=>b.Text=get());return b;
@@ -462,13 +467,16 @@ class Options:Form {
    grid.Columns.Add(new DataGridViewComboBoxColumn{HeaderText=T.Profile,ValueType=typeof(int),FillWeight=27,FlatStyle=FlatStyle.Flat});
    grid.Columns.Add(new DataGridViewComboBoxColumn{HeaderText="Dolby Atmos",ValueType=typeof(int),FillWeight=28,FlatStyle=FlatStyle.Flat});Controls.Add(grid);
    Rebind();foreach(var r in c.Rules)Add(r.Exe,r.Profile,r.DisplayName,r.Atmos);
-   Btn(()=>T.Add,24,649,174,false,()=>{using(var f=new OpenFileDialog{Filter=T.Files+"|*.exe",Multiselect=true,RestoreDirectory=true})if(f.ShowDialog(this)==DialogResult.OK)foreach(var file in f.FileNames){string exe=Pilot.Normalize(Path.GetFileName(file));Add(exe,0,Titles.Resolve(exe,file));grid.FirstDisplayedScrollingRowIndex=grid.Rows.Count-1;}});
-   Btn(()=>T.NewRow,208,649,138,false,()=>{Add("program",0);grid.CurrentCell=grid.Rows[grid.Rows.Count-1].Cells[0];grid.BeginEdit(true);});
-   Btn(()=>T.Remove,356,649,180,false,()=>{if(grid.CurrentRow!=null)grid.Rows.RemoveAt(grid.CurrentRow.Index);});
+   ToolButton(ToolAction.Browse,()=>T.Add,24,178,()=>{using(var f=new OpenFileDialog{Filter=T.Files+"|*.exe",Multiselect=true,RestoreDirectory=true})if(f.ShowDialog(this)==DialogResult.OK)foreach(var file in f.FileNames){string exe=Pilot.Normalize(Path.GetFileName(file));Add(exe,0,Titles.Resolve(exe,file));grid.FirstDisplayedScrollingRowIndex=grid.Rows.Count-1;}});
+   ToolButton(ToolAction.Manual,()=>T.NewRow,212,196,()=>{Add("program",0);grid.CurrentCell=grid.Rows[grid.Rows.Count-1].Cells[0];grid.BeginEdit(true);});
+   var remove=ToolButton(ToolAction.Remove,()=>T.Remove,418,148,()=>{if(grid.CurrentRow!=null)grid.Rows.RemoveAt(grid.CurrentRow.Index);});
+   remove.Enabled=grid.CurrentRow!=null;
+   grid.SelectionChanged+=(s,e)=>remove.Enabled=grid.CurrentRow!=null&&grid.SelectedRows.Count>0;
+   tips.SetToolTip(remove,T.RemoveHint);translate.Add(()=>tips.SetToolTip(remove,T.RemoveHint));
    atmosState=new SoundIndicator(24,"Dolby Atmos","\uE7F6");
    Controls.Add(atmosState);
    hint=Txt(()=>T.Hint,53,706,526,58,9);
-   updateButton=Btn(()=>app.CheckLabel,554,649,302,false,()=>app.CheckUpdates(true));
+   updateButton=ToolButton(ToolAction.Update,()=>app.CheckLabel,596,260,()=>app.CheckUpdates(true));
    Btn(()=>T.Cancel,590,716,120,false,()=>Close());
    Btn(()=>T.Save,720,716,136,true,Save);
    language.SelectionChangeCommitted+=(s,e)=>ChangeLanguage();

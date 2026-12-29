@@ -55,8 +55,9 @@ internal static class T {
     internal static string Profile { get { return Pick("Профіль","Profile","Profil","Profil","Profil","Perfil"); } }
     internal static string Add { get { return Pick("Додати .exe…","Add .exe…",".exe hinzufügen…","Dodaj .exe…","Ajouter un .exe…","Añadir .exe…"); } }
     internal static string Files { get { return Pick("Програми Windows","Windows apps","Windows-Apps","Aplikacje Windows","Applications Windows","Aplicaciones de Windows"); } }
-    internal static string NewRow { get { return Pick("Новий рядок","New row","Neue Zeile","Nowy wiersz","Nouvelle ligne","Nueva fila"); } }
-    internal static string Remove { get { return Pick("Прибрати правило","Remove rule","Regel entfernen","Usuń regułę","Supprimer la règle","Eliminar regla"); } }
+    internal static string NewRow { get { return Pick("Додати вручну","Add manually","Manuell hinzufügen","Dodaj ręcznie","Ajout manuel","Añadir a mano"); } }
+    internal static string RemoveHint {get{return Pick("Видалити лише вибране правило","Remove only the selected rule","Nur die ausgewählte Regel entfernen","Usuń tylko wybraną regułę","Supprimer uniquement la règle sélectionnée","Eliminar solo la regla seleccionada");}}
+    internal static string Remove { get { return Pick("Видалити","Remove","Entfernen","Usuń","Supprimer","Eliminar"); } }
     internal static string NoticeTitle { get { return Pick("Чому відкривається Dolby Access?","Why does Dolby Access open?","Warum öffnet sich Dolby Access?","Dlaczego otwiera się Dolby Access?","Pourquoi Dolby Access s’ouvre-t-il ?","¿Por qué se abre Dolby Access?"); } }
     internal static string Notice { get { return Pick(
         "Щоб змінити профіль, Atmos AutoSwitch може на кілька секунд відкрити Dolby Access. Це нормальна частина перемикання. Після успішної зміни профілю вікно автоматично закриється.",
