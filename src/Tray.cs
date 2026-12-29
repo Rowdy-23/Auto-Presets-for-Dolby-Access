@@ -16,8 +16,8 @@ partial class Pilot {
  static string Local(string name){return Path.Combine(Config.Folder,name);}
  void AddTools(ContextMenuStrip menu){
    pauseMenu=new ToolStripMenuItem();resumeMenu=new ToolStripMenuItem();
-   for(int i=1;i<=4;i++){int k=i;pauseMenu.DropDownItems.Add(pauseLabels[i-1],null,(s,e)=>Pause(k));}
-   resumeMenu.Click+=(s,e)=>{EndPause();Tick();};
+   AddPauseItems(pauseMenu.DropDownItems);
+   resumeMenu.Click+=(s,e)=>Resume();
    checkMenu=new ToolStripMenuItem();checkMenu.Click+=(s,e)=>CheckUpdates(true);
    dailyMenu=new ToolStripMenuItem{Checked=!File.Exists(Local("no-update-check"))};
    dailyMenu.Click+=(s,e)=>{
@@ -36,10 +36,28 @@ partial class Pilot {
    for(int i=0;i<4;i++)pauseMenu.DropDownItems[i].Text=pauseLabels[i];
    RefreshMenu();
  }
+ internal bool OnPause {get{return pauseKind!=0;}}
+ internal bool CanPause {get{return cfg.Auto&&manual<0&&!busy&&!installing&&!OnPause;}}
+ void AddPauseItems(ToolStripItemCollection items){
+   for(int i=1;i<=4;i++){int k=i;items.Add(pauseLabels[i-1],null,(s,e)=>{if(CanPause)Pause(k);});}
+ }
+ void SetSessionItem(ToolStripItemCollection items){
+   items[2].Enabled=matchedPid>0;
+   items[2].Text=T.UntilExit+(matchedPid>0?" • "+Short(from,36):"");
+ }
+ void Resume(){EndPause();Tick();RefreshTip();if(options!=null&&!options.IsDisposed)options.RefreshStatus();}
+ internal ContextMenuStrip TogglePause(Button anchor){
+   if(OnPause){Resume();return null;}
+   if(!CanPause)return null;
+   var choices=new ContextMenuStrip{Font=anchor.Font,ShowImageMargin=false};
+   AddPauseItems(choices.Items);SetSessionItem(choices.Items);Skin.Menu(choices);
+   choices.Closed+=(s,e)=>{if(!anchor.IsDisposed)anchor.BeginInvoke(new Action(choices.Dispose));};
+   choices.Show(anchor,new System.Drawing.Point(anchor.Width,anchor.Height+4),ToolStripDropDownDirection.BelowLeft);
+   return choices;
+ }
  void RefreshMenu(){
-   pauseMenu.Enabled=cfg.Auto&&manual<0&&!busy&&!installing&&pauseKind==0;
-   pauseMenu.DropDownItems[2].Enabled=matchedPid>0;
-   pauseMenu.DropDownItems[2].Text=T.UntilExit+(matchedPid>0?" • "+from:"");
+   pauseMenu.Enabled=CanPause;
+   SetSessionItem(pauseMenu.DropDownItems);
    resumeMenu.Visible=pauseKind!=0;
    checkMenu.Text=CheckLabel;checkMenu.Enabled=!checking&&!installing;
  }
@@ -49,7 +67,7 @@ partial class Pilot {
      catch{if(pausedProcess!=null)pausedProcess.Dispose();pausedProcess=null;return;}
    }
    pauseKind=kind;deadline=DateTime.UtcNow.AddMinutes(kind==1?15:60);
-   Tick();RefreshTip();
+   Tick();RefreshTip();if(options!=null&&!options.IsDisposed)options.RefreshStatus();
  }
  void EndPause(){
    if(pausedProcess!=null)pausedProcess.Dispose();

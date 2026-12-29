@@ -53,10 +53,34 @@ static class Skin {
     internal static void Symbol(Graphics g,string s,int x,int y,Color c,float size=12){
         using(var f=new Font("Segoe MDL2 Assets",size)) Text(g,s,f,new Rectangle(x-15,y-15,30,30),c,true);
     }
-    internal static void Menu(ContextMenuStrip menu){
-        menu.Renderer=new ToolStripProfessionalRenderer(new MenuColors()){RoundedEdges=false};
+    internal static void Menu(ToolStripDropDown menu){
+        menu.Renderer=new MenuRenderer();
         menu.BackColor=Panel;menu.ForeColor=Ink;
-        foreach(ToolStripItem i in menu.Items){i.BackColor=Panel;i.ForeColor=Ink;}
+        foreach(ToolStripItem item in menu.Items){
+            item.BackColor=Panel;item.ForeColor=Ink;
+            var child=item as ToolStripDropDownItem;
+            if(child!=null&&child.HasDropDownItems)Menu(child.DropDown);
+        }
+    }
+    sealed class MenuRenderer:ToolStripProfessionalRenderer {
+        internal MenuRenderer():base(new MenuColors()){RoundedEdges=false;}
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e){
+            TextRenderer.DrawText(e.Graphics,e.Text,e.TextFont,e.TextRectangle,
+                e.Item.Enabled?Ink:Muted,e.TextFormat|TextFormatFlags.NoPrefix);
+        }
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e){
+            e.ArrowColor=e.Item.Enabled?Ink:Muted;
+            base.OnRenderArrow(e);
+        }
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e){
+            var r=e.ImageRectangle;
+            int x=r.Left+r.Width/2,y=r.Top+r.Height/2;
+            var saved=e.Graphics.Save();
+            e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+            using(var p=new Pen(e.Item.Enabled?Accent:Muted,2))
+                e.Graphics.DrawLines(p,new[]{new Point(x-5,y),new Point(x-1,y+4),new Point(x+6,y-4)});
+            e.Graphics.Restore(saved);
+        }
     }
     class MenuColors:ProfessionalColorTable {
         public override Color ToolStripDropDownBackground{get{return Panel;}}
@@ -72,7 +96,7 @@ static class Skin {
         public override Color CheckSelectedBackground{get{return Selected;}}
     }
 }
-enum ToolAction {None, Browse, Manual, Remove, Update}
+enum ToolAction {None, Browse, Manual, Remove, Update, Pause, Resume}
 class ActionButton:Button {
     public ToolAction ActionKind;
     bool pressed;
@@ -84,6 +108,8 @@ class ActionButton:Button {
         Color accent;
         string symbol;
         switch(ActionKind){
+          case ToolAction.Pause: symbol="\uE769";accent=Skin.Mark(3);break;
+          case ToolAction.Resume: symbol="\uE768";accent=Skin.Accent;break;
           case ToolAction.Browse: symbol="\uE8E5";accent=Skin.Accent;break;
           case ToolAction.Manual: symbol="\uE70F";accent=Skin.Muted;break;
           case ToolAction.Remove: symbol="\uE74D";accent=Skin.Pair(0xFF939C,0xB5263E);break;

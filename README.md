@@ -21,7 +21,7 @@ The Windows ZIP includes all files from NirSoft SVCL 1.28. If building from sour
 
 Hover over the tray icon for Atmos status, the last confirmed preset, the triggering app and the output device. A dash means no preset has been read yet. Windows limits the tooltip length, so long names are shortened.
 
-Right-click **Pause** for 15 minutes, one hour, until the matched app exits or until the utility restarts. **Resume** rechecks your rules. Pausing leaves sound as it is and defers automatic changes, including restoration.
+Click **Pause** next to Dolby Atmos or use the tray menu. Pause for 15 minutes, one hour, until the matched app exits or until the utility restarts. **Resume** rechecks your rules. Pausing leaves sound as it is and defers automatic changes, including restoration.
 
 Atmos rules stay tied to the original output for that game session. Switching outputs does not transfer the game's Atmos setting to another device. After the game exits or crashes, restoration targets the original device. Keep the utility running if that device is disconnected so it can retry when it returns.
 
@@ -51,7 +51,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download `AtmosAutoSwitch-1.4.1-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
+1. Download `AtmosAutoSwitch-1.4.2-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save. Use **Add manually** to type the process name. **Remove** deletes only the selected rule.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 

@@ -233,7 +233,7 @@ partial class Pilot:ApplicationContext {
   timer.Tick+=(s,e)=>{try{if(signal!=null&&signal.WaitOne(0))Settings();
    if(options!=null&&!options.IsDisposed){options.SyncTheme();options.UpdateIndicators();}
    else if(cfg.Theme=="system"&&Skin.Dark("system")!=Skin.Night){Skin.Night=!Skin.Night;StyleMenu();}
-   Tick();RefreshTip();if(explain)DailyUpdate();}catch(Exception ex){Log(ex.Message);}};timer.Start();
+   Tick();if(options!=null&&!options.IsDisposed)options.RefreshStatus();RefreshTip();if(explain)DailyUpdate();}catch(Exception ex){Log(ex.Message);}};timer.Start();
   noticePending=explain&&!File.Exists(NoticeFile);
   if(show)Settings();
   else if(noticePending)tray.ShowBalloonTip(10000,"Atmos AutoSwitch",T.Notice,ToolTipIcon.Info);
@@ -284,7 +284,16 @@ class Options:Form {
  Button updateButton;
  public void RefreshUpdate(){if(!IsDisposed&&updateButton!=null)updateButton.Text=app.CheckLabel;}
  SoundIndicator atmosState;
+ ActionButton pauseButton;
+ void RefreshPause(){
+   if(pauseButton==null||IsDisposed)return;
+   var kind=app.OnPause?ToolAction.Resume:ToolAction.Pause;
+   if(pauseButton.ActionKind!=kind){pauseButton.ActionKind=kind;pauseButton.Invalidate();}
+   pauseButton.Text=app.OnPause?T.Resume:T.Pause;
+   pauseButton.Enabled=app.OnPause||app.CanPause;
+ }
  public void UpdateIndicators(){
+   RefreshPause();
    if(IsDisposed)return;
    try{
      bool on=Spatial.Read(Spatial.DefaultDevice())==Spatial.Dolby;
@@ -370,7 +379,7 @@ class Options:Form {
   var b=new ActionButton{Text=get(),Primary=primary,Location=new Point(x,y),Size=new Size(w,38)};
   b.Click+=(o,e)=>click();Controls.Add(b);translate.Add(()=>b.Text=get());return b;
  }
- public void RefreshStatus(){if(!IsDisposed)status.Text=app.status;}
+ public void RefreshStatus(){if(!IsDisposed){status.Text=app.status;RefreshPause();}}
  void Add(string exe,int id,string title=null,int atmosphere=0){
   int index=grid.Rows.Add(exe,id,atmosphere==1||atmosphere==2?atmosphere:0);
   var cell=grid.Rows[index].Cells[0];
@@ -474,7 +483,11 @@ class Options:Form {
    grid.SelectionChanged+=(s,e)=>remove.Enabled=grid.CurrentRow!=null&&grid.SelectedRows.Count>0;
    tips.SetToolTip(remove,T.RemoveHint);translate.Add(()=>tips.SetToolTip(remove,T.RemoveHint));
    atmosState=new SoundIndicator(24,"Dolby Atmos","\uE7F6");
+   atmosState.Width=628;
    Controls.Add(atmosState);
+   pauseButton=new ActionButton{Bounds=new Rectangle(664,90,192,56),Font=new Font("Segoe UI Semibold",11)};
+   pauseButton.Click+=(s,e)=>app.TogglePause(pauseButton);
+   Controls.Add(pauseButton);
    hint=Txt(()=>T.Hint,53,706,526,58,9);
    updateButton=ToolButton(ToolAction.Update,()=>app.CheckLabel,596,260,()=>app.CheckUpdates(true));
    Btn(()=>T.Cancel,590,716,120,false,()=>Close());
