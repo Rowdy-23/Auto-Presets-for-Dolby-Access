@@ -20,6 +20,9 @@ class Access {
  const string Prefix="SoundProfileNavigation_";
  static A Get(A root,string id){return root.FindFirst(TreeScope.Descendants,new PropertyCondition(A.AutomationIdProperty,id));}
  static void Select(A a){((SelectionItemPattern)a.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();}
+ internal static int VisibleProfile(){
+    try{var h=Window();return h==IntPtr.Zero?-1:Read(A.FromHandle(h));}catch{return -1;}
+ }
  static int Read(A root){
    foreach(A item in root.FindAll(TreeScope.Descendants,new PropertyCondition(A.ControlTypeProperty,ControlType.ListItem))){
      string id=item.Current.AutomationId;

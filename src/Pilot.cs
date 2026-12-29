@@ -47,11 +47,12 @@ public class Config {
   if(File.Exists(FileName))File.Replace(tmp,FileName,FileName+".bak");else File.Move(tmp,FileName);
  }
 }
-class Pilot:ApplicationContext {
+partial class Pilot:ApplicationContext {
  public Config cfg;
  public string status=T.Idle;
  public bool busy;
  public int manual=-1;
+ Guid profileDevice;
  int previous=-1,applied=-1,candidate=-9;
  string last="",from="";
  DateTime since=DateTime.MinValue,retry=DateTime.MinValue;
@@ -61,7 +62,7 @@ class Pilot:ApplicationContext {
  public static Screen Target(){return Access.PreferredDisplay(Screen.AllScreens);}
  static string LogFile=Path.Combine(Config.Folder,"status.log");
  public static void Log(string s){try{Directory.CreateDirectory(Config.Folder);if(File.Exists(LogFile)&&new FileInfo(LogFile).Length>150000)File.Delete(LogFile);File.AppendAllText(LogFile,DateTime.Now.ToString("s")+" "+s+Environment.NewLine);}catch{}}
- void Status(string s){if(status!=s){status=s;Log(s);tray.Text="Atmos AutoSwitch • "+s.Substring(0,Math.Min(44,s.Length));if(options!=null)options.RefreshStatus();}}
+ void Status(string s){if(status!=s){status=s;Log(s);if(options!=null)options.RefreshStatus();}}
  public static string Normalize(string n){return n.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)?n.Substring(0,n.Length-4):n;}
  static bool SteamGame(int pid,string name){
   if(new[]{"obs64","steam","steamwebhelper","wallpaper32","wallpaper64","losslessscaling","soundpad","gameoverlayui","launcher","crashreportclient","steamerrorreporter","steamservice","vrmonitor","beam-eye-tracker"}.Contains(name,StringComparer.OrdinalIgnoreCase))return false;
@@ -75,7 +76,7 @@ class Pilot:ApplicationContext {
  int requestedMode;
  string Matched(Rule r,int pid){
   if(r.Atmos==1||r.Atmos==2)requestedMode=r.Atmos;
-  last=r.Exe;
+  matchedPid=pid;last=r.Exe;
   if(!string.IsNullOrEmpty(r.DisplayName))return r.DisplayName;
   return Titles.Running(r.Exe,pid);
  }
@@ -95,13 +96,14 @@ class Pilot:ApplicationContext {
      if((name==last||cfg.Rules.Any(q=>q.Exe.Equals(name,StringComparison.OrdinalIgnoreCase)))&&Access.Title(h).Length>0)active[name]=id;
     }catch{}return true;
   },IntPtr.Zero);
+  foreach(int old in gameOutputs.Keys.Where(k=>!ids.ContainsKey(k)).ToArray())gameOutputs.Remove(old);
   var r=cfg.Rules.FirstOrDefault(x=>x.Exe.Equals(fore,StringComparison.OrdinalIgnoreCase));
   if(r!=null){from=Matched(r,pid);return r.Profile;}
-  if(cfg.Steam&&fore!=""&&SteamGame(pid,fore)){last=fore;from=Titles.Running(fore,pid);return 0;}
+  if(cfg.Steam&&fore!=""&&SteamGame(pid,fore)){last=fore;matchedPid=pid;from=Titles.Running(fore,pid);return 0;}
   if(last!=""&&active.ContainsKey(last)){
     r=cfg.Rules.FirstOrDefault(x=>x.Exe.Equals(last,StringComparison.OrdinalIgnoreCase));
     if(r!=null){from=Matched(r,active[last]);return r.Profile;}
-    if(cfg.Steam&&SteamGame(active[last],last)){from=Titles.Running(last,active[last]);return 0;}
+    if(cfg.Steam&&SteamGame(active[last],last)){matchedPid=active[last];from=Titles.Running(last,matchedPid);return 0;}
   }
   last="";
   r=cfg.Rules.FirstOrDefault(x=>active.ContainsKey(x.Exe));
@@ -109,16 +111,36 @@ class Pilot:ApplicationContext {
   from="";return -1;
  }
  public void Reset(){candidate=-9;applied=-1;last="";retry=DateTime.MinValue;manual=-1;}
- public void Choose(int m){Reset();manual=m;if(m<0){cfg.Auto=true;cfg.Save();}Tick();}
+ public void Choose(int m){EndPause();Reset();manual=m;if(m<0){cfg.Auto=true;cfg.Save();}Tick();}
+ readonly Dictionary<int,Guid> gameOutputs=new Dictionary<int,Guid>();
+ internal bool AcceptDevice(int pid,Guid id){
+  if(!gameOutputs.TryGetValue(pid,out sessionDevice))gameOutputs[pid]=sessionDevice=id;
+  return id==sessionDevice;
+ }
  void Tick(){
-  if(busy)return;
-  int want;requestedMode=0;
+  if(busy||installing)return;
+  if(Paused()){Status(T.Pause+" • "+pauseLabels[pauseKind-1]);return;}
+  int want;requestedMode=0;matchedPid=0;
   if(Target()==null){Status(T.NoDisplay);return;}
   if(manual>=0){from=T.Manual;want=manual;}
-  else if(cfg.Auto)want=Match();else {if(spatial.Active){if(DateTime.UtcNow>=retry)SwitchSound(0,Guid.Empty);return;}Status(T.Disabled);return;}
+  else if(cfg.Auto)want=Match();else {gameOutputs.Clear();if(spatial.Active){if(DateTime.UtcNow>=retry)SwitchSound(0,Guid.Empty);return;}Status(T.Disabled);return;}
   bool returning=want<0;
+  if(requestedMode==0)sessionDevice=Guid.Empty;
+  if(requestedMode!=0){
+    try{
+      var output=Spatial.DefaultDevice();
+      if(!AcceptDevice(matchedPid,output)){
+        if(spatial.Active&&DateTime.UtcNow>=retry)SwitchSound(0,Guid.Empty);
+        Status(T.ChangedOutput);return;
+      }
+    }catch(Exception){Status(T.ChangedOutput);return;}
+  }
   if(returning&&!spatial.Active){
    if(previous<0||!cfg.Restore){previous=applied=-1;candidate=-9;Status(T.Idle);return;}
+   if(profileDevice!=Guid.Empty){
+    try{if(Spatial.DefaultDevice()!=profileDevice){Status(T.ChangedOutput);return;}}
+    catch{Status(T.ChangedOutput);return;}
+   }
    want=previous;from=T.RestoreStatus;
   }
   int token=returning?100+previous:want+10*requestedMode;
@@ -126,17 +148,16 @@ class Pilot:ApplicationContext {
   if(manual<0&&(DateTime.UtcNow-since).TotalSeconds<cfg.Delay)return;
   if(DateTime.UtcNow<retry)return;
   if(spatial.Active||requestedMode!=0){
-    Guid id=Guid.Empty;
-    try{if(requestedMode!=0)id=Spatial.DefaultDevice();}
-    catch(Exception ex){SoundError(ex);return;}
+    Guid id=requestedMode==0?Guid.Empty:sessionDevice;
     if(spatial.Needs(requestedMode,id)){SwitchSound(requestedMode,id);return;}
     if(requestedMode==2){Status(from+" → Dolby Atmos "+T.AtmosModes[2]);return;}
   }
   if(want<0||want>=Access.Keys.Length)return;
-  if(applied==want){
+  if(applied==want&&(knownProfile<0||knownProfile==want||!returning)){
     if(returning)previous=-1;
     Status(from+"  →  "+Access.Names[want]);return;
   }
+  if(returning&&knownProfile>=0&&knownProfile!=applied){previous=applied=-1;Status(T.Idle);return;}
   if(Access.Window()==IntPtr.Zero)Status(T.Launching);
   Apply(want,returning,from);
  }
@@ -154,9 +175,12 @@ class Pilot:ApplicationContext {
  }
  async void Apply(int goal,bool returning,string source){
   busy=true;int old=-1;var stamp=candidate;
+  Guid applyDevice=Guid.Empty;
+  try{applyDevice=Spatial.DefaultDevice();}catch{}
   try{
     int result=await Task.Run(()=>Access.Set(goal,x=>old=x));
-    if(previous<0&&!returning&&manual<0)previous=old;
+    knownProfile=result;
+    if(previous<0&&!returning&&manual<0){previous=old;profileDevice=applyDevice;}
     if(returning)previous=-1;
     applied=stamp==candidate?result:-1;
     Status(source+"  →  "+Access.Names[result]);
@@ -165,7 +189,8 @@ class Pilot:ApplicationContext {
  }
  public void LanguageChanged(){
   var items=tray.ContextMenuStrip.Items;
-  items[0].Text=T.Settings;items[1].Text=T.Automatic;items[11].Text=T.Exit;
+  LocalizeMenu();
+  items[0].Text=T.Settings;items[1].Text=T.Automatic;items[items.Count-1].Text=T.Exit;
   for(int i=0;i<7;i++)items[3+i].Text=Access.Names[i];
   Status(applied>=0?(manual>=0?T.Manual:from)+"  →  "+Access.Names[applied]:(cfg.Auto?T.Idle:T.Disabled));
  }
@@ -199,21 +224,25 @@ class Pilot:ApplicationContext {
   menu.Items.Add(new ToolStripSeparator());
   for(int i=0;i<7;i++){int k=i;menu.Items.Add(Access.Names[k],null,(s,e)=>Choose(k));}
   menu.Items.Add(new ToolStripSeparator());
-  menu.Items.Add(T.Exit,null,(s,e)=>{if(busy)return;try{spatial.Change(0,Guid.Empty);}catch(Exception ex){SoundError(ex);}
+  AddTools(menu);
+  menu.Items.Add(T.Exit,null,(s,e)=>{if(busy||installing)return;try{spatial.Change(0,Guid.Empty);}catch(Exception ex){SoundError(ex);}
    timer.Stop();tray.Visible=false;tray.Dispose();ExitThread();});
-  menu.Opening+=(s,e)=>{auto.Checked=manual<0&&cfg.Auto;for(int i=0;i<7;i++)((ToolStripMenuItem)menu.Items[3+i]).Checked=manual==i;};
+  menu.Opening+=(s,e)=>{RefreshMenu();auto.Checked=manual<0&&cfg.Auto&&pauseKind==0;for(int i=0;i<7;i++)((ToolStripMenuItem)menu.Items[3+i]).Checked=manual==i;};
   tray.ContextMenuStrip=menu;StyleMenu();tray.Text="Atmos AutoSwitch";tray.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   tray.DoubleClick+=(s,e)=>Settings();tray.Visible=true;
-  timer.Tick+=(s,e)=>{try{if(signal.WaitOne(0))Settings();
+  timer.Tick+=(s,e)=>{try{if(signal!=null&&signal.WaitOne(0))Settings();
    if(options!=null&&!options.IsDisposed){options.SyncTheme();options.UpdateIndicators();}
    else if(cfg.Theme=="system"&&Skin.Dark("system")!=Skin.Night){Skin.Night=!Skin.Night;StyleMenu();}
-   Tick();}catch(Exception ex){Log(ex.Message);}};timer.Start();
+   Tick();RefreshTip();if(explain)DailyUpdate();}catch(Exception ex){Log(ex.Message);}};timer.Start();
   noticePending=explain&&!File.Exists(NoticeFile);
   if(show)Settings();
   else if(noticePending)tray.ShowBalloonTip(10000,"Atmos AutoSwitch",T.Notice,ToolTipIcon.Info);
  }
  static EventWaitHandle signal;
  [STAThread]static void Main(string[] args){
+  if(args.Length==2&&args[0]=="/updated"){
+    int pid;if(int.TryParse(args[1],out pid))try{using(var old=Process.GetProcessById(pid))old.WaitForExit(15000);}catch(ArgumentException){}
+  }
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
   bool fresh;
   using(var m=new Mutex(true,@"Local\PresetPilot_Dolby_1",out fresh)){
@@ -252,6 +281,8 @@ class Options:Form {
     return stream==null?Icon.ExtractAssociatedIcon(Application.ExecutablePath):new Icon(stream,48,48);
  }
  Label hint,count,heading,versionLabel;
+ Button updateButton;
+ public void RefreshUpdate(){if(!IsDisposed&&updateButton!=null)updateButton.Text=app.CheckLabel;}
  SoundIndicator atmosState;
  public void UpdateIndicators(){
    if(IsDisposed)return;
@@ -437,6 +468,7 @@ class Options:Form {
    atmosState=new SoundIndicator(24,"Dolby Atmos","\uE7F6");
    Controls.Add(atmosState);
    hint=Txt(()=>T.Hint,53,706,526,58,9);
+   updateButton=Btn(()=>app.CheckLabel,554,649,302,false,()=>app.CheckUpdates(true));
    Btn(()=>T.Cancel,590,716,120,false,()=>Close());
    Btn(()=>T.Save,720,716,136,true,Save);
    language.SelectionChangeCommitted+=(s,e)=>ChangeLanguage();

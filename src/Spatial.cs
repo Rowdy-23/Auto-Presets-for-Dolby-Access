@@ -12,7 +12,7 @@ using Microsoft.Win32;
 // The default render endpoint is shared by all applications.
 internal sealed class Spatial {
     internal static readonly Guid Dolby = new Guid("1459ac38-3875-49bf-bb59-0fe80f4d395d");
-    const string Hash="0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38";
+    internal const string Hash="0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38";
     [ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Devices {}
     [ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IDevices {
@@ -35,6 +35,14 @@ internal sealed class Spatial {
         }finally{
             if(device!=null)Marshal.ReleaseComObject(device);
             Marshal.ReleaseComObject(list);
+        }
+    }
+    internal static string Name(Guid id){
+        using(var root=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))
+        using(var key=root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render\"+id.ToString("B")+@"\Properties")){
+            if(key==null)return T.Unknown;
+            return key.GetValue("{b3f8fa53-0004-438e-9003-51a46e139bfc},6") as string ??
+                   key.GetValue("{a45c254e-df1c-4efd-8020-67d146a850e0},14") as string ?? T.Unknown;
         }
     }
     internal static Guid Read(Guid id){
@@ -75,6 +83,7 @@ internal sealed class Spatial {
     internal Spatial(Func<Guid,Guid> get,Action<Guid,Guid> write){read=get;set=write;}
     Guid device,original,expected;
     int mode;
+    internal Guid Device {get{return device;}}
     internal bool Active {get{return mode!=0;}}
     internal bool Needs(int next,Guid id){return mode!=next||(Active&&id!=device);}
     internal void Change(int next,Guid id){

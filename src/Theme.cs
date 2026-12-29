@@ -134,7 +134,7 @@ class RulesTable:DataGridView{
     public RulesTable(){DoubleBuffered=true;}
     [DllImport("uxtheme.dll",CharSet=CharSet.Unicode)] static extern int SetWindowTheme(IntPtr h,string theme,string classes);
     internal void Restyle(){
-        BackgroundColor=Skin.Panel;GridColor=Skin.Line;
+        BackgroundColor=Skin.Panel;GridColor=Skin.Panel;
         ColumnHeadersDefaultCellStyle.BackColor=ColumnHeadersDefaultCellStyle.SelectionBackColor=Skin.Raised;
         ColumnHeadersDefaultCellStyle.ForeColor=ColumnHeadersDefaultCellStyle.SelectionForeColor=Skin.Muted;
         DefaultCellStyle.BackColor=Skin.Panel;DefaultCellStyle.ForeColor=Skin.Ink;
@@ -146,6 +146,11 @@ class RulesTable:DataGridView{
     protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e){
         base.OnCellPainting(e);if(e.RowIndex<0||e.ColumnIndex<0)return;
         var r=e.CellBounds; var g=e.Graphics;
+        var state=g.Save();
+        try {
+        g.SetClip(r,CombineMode.Intersect);
+        g.SmoothingMode=SmoothingMode.None;
+        g.PixelOffsetMode=PixelOffsetMode.Default;
         using(var b=new SolidBrush((e.State&DataGridViewElementStates.Selected)!=0?Skin.Selected:Skin.Panel))g.FillRectangle(b,r);
         var ink=Skin.Ink;
         if(e.ColumnIndex==0){
@@ -165,7 +170,10 @@ class RulesTable:DataGridView{
             }
             Skin.Symbol(g,"\uE70D",r.Right-23,r.Top+r.Height/2,Skin.Muted,9);
         }
-        using(var pen=new Pen(Skin.Line))g.DrawLine(pen,r.Left,r.Bottom-1,r.Right,r.Bottom-1);
+        // Rounded chips enable antialiasing. Never leak it into the next cell.
+        g.SmoothingMode=SmoothingMode.None;
+        if(Skin.Night)using(var b=new SolidBrush(Skin.Line))g.FillRectangle(b,r.Left,r.Bottom-1,r.Width,1);
+        } finally {g.Restore(state);}
         e.Handled=true;
     }
 }

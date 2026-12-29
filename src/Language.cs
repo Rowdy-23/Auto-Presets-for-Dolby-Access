@@ -91,4 +91,18 @@ internal static class T {
     internal static string LeftOpen { get { return Pick("Windows залишила Dolby Access відкритим.","Windows left Dolby Access open.","Windows hat Dolby Access offen gelassen.","System Windows nie zamknął Dolby Access.","Windows a laissé Dolby Access ouvert.","Windows dejó Dolby Access abierto."); } }
     internal static string Language { get { return Pick("Мова","Language","Sprache","Język","Langue","Idioma"); } }
     internal static string System { get { return Pick("Як у Windows","Use Windows language","Windows-Sprache","Język systemu Windows","Langue de Windows","Idioma de Windows"); } }
+    internal static string Pause {get{return Pick("Пауза","Pause","Pause","Wstrzymaj","Pause","Pausa");}}
+    internal static string Resume {get{return Pick("Продовжити","Resume","Fortsetzen","Wznów","Reprendre","Reanudar");}}
+    internal static string Quarter {get{return Pick("На 15 хвилин","15 minutes","15 Minuten","15 minut","15 minutes","15 minutos");}}
+    internal static string Hour {get{return Pick("На годину","1 hour","1 Stunde","1 godzina","1 heure","1 hora");}}
+    internal static string UntilExit {get{return Pick("До закриття програми","Until app closes","Bis App-Ende","Do zamknięcia aplikacji","Jusqu’à la fermeture","Hasta cerrar la aplicación");}}
+    internal static string UntilRestart {get{return Pick("До перезапуску утиліти","Until utility restarts","Bis zum Neustart","Do restartu narzędzia","Jusqu’au redémarrage","Hasta reiniciar la utilidad");}}
+    internal static string ChangedOutput {get{return Pick("Змінено аудіовихід","Audio output changed","Audioausgabe geändert","Zmieniono wyjście audio","Sortie audio modifiée","Salida de audio cambiada");}}
+    internal static string Updates {get{return Pick("Перевірити оновлення","Check for updates","Updates suchen","Sprawdź aktualizacje","Vérifier les mises à jour","Buscar actualizaciones");}}
+    internal static string Checking {get{return Pick("Перевірка…","Checking…","Prüfung…","Sprawdzanie…","Vérification…","Comprobando…");}}
+    internal static string Latest {get{return Pick("Встановлено останню версію.","You’re up to date.","Die App ist aktuell.","Masz najnowszą wersję.","L’application est à jour.","Ya tienes la última versión.");}}
+    internal static string Upgrade {get{return Pick("Завантажити оновлення з GitHub і перезапустити утиліту? Незбережені зміни буде втрачено.","Download from GitHub and restart? Unsaved edits will be lost.","Von GitHub laden und neu starten? Ungespeicherte Änderungen gehen verloren.","Pobrać z GitHub i uruchomić ponownie? Niezapisane zmiany zostaną utracone.","Télécharger depuis GitHub et redémarrer ? Les modifications non enregistrées seront perdues.","¿Descargar de GitHub y reiniciar? Se perderán los cambios sin guardar.");}}
+    internal static string UpdateError {get{return Pick("Не вдалося оновити. Спробуй ще раз або відкрий GitHub.","Update failed. Retry or visit GitHub.","Update fehlgeschlagen. Erneut versuchen oder GitHub öffnen.","Błąd aktualizacji. Spróbuj ponownie lub odwiedź GitHub.","Échec de la mise à jour. Réessayez ou consultez GitHub.","Error de actualización. Vuelve a intentarlo o visita GitHub.");}}
+    internal static string Daily {get{return Pick("Щоденна перевірка оновлень","Check daily for updates","Täglich nach Updates suchen","Codziennie sprawdzaj aktualizacje","Vérifier chaque jour","Buscar actualizaciones a diario");}}
+    internal static string Installing {get{return Pick("Оновлення…","Updating…","Aktualisierung…","Aktualizowanie…","Mise à jour…","Actualizando…");}}
 }

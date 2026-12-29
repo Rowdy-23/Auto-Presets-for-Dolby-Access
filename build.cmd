@@ -9,7 +9,7 @@ if not exist "%FX%\csc.exe" (
     exit /b 1
 )
 if not exist dist mkdir dist
-"%FX%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /resource:src\App.ico,Logo.ico /win32icon:src\App.ico /out:dist\AtmosAutoSwitch.exe /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\UIAutomationClient.dll" /r:"%FX%\WPF\UIAutomationTypes.dll" /r:System.Windows.Forms.dll,System.Drawing.dll,System.Core.dll,System.Xml.dll src\Spatial.cs src\Titles.cs src\Theme.cs src\Language.cs src\Access.cs src\Pilot.cs src\AssemblyInfo.cs
+"%FX%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /resource:src\App.ico,Logo.ico /win32icon:src\App.ico /out:dist\AtmosAutoSwitch.exe /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\UIAutomationClient.dll" /r:"%FX%\WPF\UIAutomationTypes.dll" /r:System.Windows.Forms.dll,System.Drawing.dll,System.Core.dll,System.Xml.dll,System.Web.Extensions.dll,System.IO.Compression.dll src\Updates.cs src\Tray.cs src\Spatial.cs src\Titles.cs src\Theme.cs src\Language.cs src\Access.cs src\Pilot.cs src\AssemblyInfo.cs
 if errorlevel 1 exit /b 1
 copy /y LICENSE dist\LICENSE >nul || exit /b 1
 copy /y NOTICE.txt dist\NOTICE.txt >nul || exit /b 1
