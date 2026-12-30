@@ -268,7 +268,13 @@ internal sealed class SwitchNotice:Form {
 }
 class Options:Form {
  public Size PreferredWindow {get; private set;}
- Pilot app; Label status;
+ Pilot app; Label status,profileStatus;
+ sealed class StatusLabel:Label {
+   protected override void OnPaint(PaintEventArgs e){
+     Skin.Text(e.Graphics,Text,Font,ClientRectangle,ForeColor);
+   }
+ }
+ string displayedStatus;
  CheckBox auto,restore,steam,start;
  Stepper delay; DataGridView grid;
  readonly ToolTip tips=new ToolTip();
@@ -311,7 +317,7 @@ class Options:Form {
   Skin.Round(g,new Rectangle(24,323,832,312),11,Skin.Panel,Skin.Line);
   Skin.Symbol(g,"\uE946",36,734,Skin.Accent,13);
   g.DrawIcon(headerIcon,new Rectangle(24,22,48,48));
-  using(var b=new SolidBrush(auto.Checked?Skin.Accent:Skin.Muted))g.FillEllipse(b,90,62,7,7);
+  using(var b=new SolidBrush(auto.Checked?Skin.Accent:Skin.Muted))g.FillEllipse(b,90,61,10,10);
   Skin.Round(g,new Rectangle(741,281,115,32),8,Skin.Panel,Skin.Line);
   Skin.Round(g,new Rectangle(647,23,209,43),9,Skin.Panel,Skin.Line);
  }
@@ -320,7 +326,8 @@ class Options:Form {
    Skin.Night=Skin.Dark(modes[mode]);BackColor=Skin.Bg;ForeColor=Skin.Ink;
    foreach(Control c in Controls)if(c is Label){c.BackColor=Skin.Bg;c.ForeColor=Skin.Ink;}
    versionLabel.ForeColor=Skin.Pair(0x707C8F,0x7D8898);
-   status.ForeColor=Skin.Muted;hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
+   status.ForeColor=Skin.Ink;profileStatus.ForeColor=Skin.Accent;
+   hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
    heading.Width=TextRenderer.MeasureText(T.Rules,heading.Font).Width+3;
    count.Location=new Point(heading.Right+9,281);
    count.BackColor=Skin.Selected;
@@ -379,7 +386,24 @@ class Options:Form {
   var b=new ActionButton{Text=get(),Primary=primary,Location=new Point(x,y),Size=new Size(w,38)};
   b.Click+=(o,e)=>click();Controls.Add(b);translate.Add(()=>b.Text=get());return b;
  }
- public void RefreshStatus(){if(!IsDisposed){status.Text=app.status;RefreshPause();}}
+ public void RefreshStatus(){
+   if(IsDisposed)return;
+   RefreshPause();
+   string value=app.status??"";
+   if(displayedStatus==value)return;
+   displayedStatus=value;
+   int split=value.LastIndexOf(" → ",StringComparison.Ordinal);
+   string source=split<0?value:value.Substring(0,split).TrimEnd();
+   string target=split<0?"":"→  "+value.Substring(split+3).TrimStart();
+   // Keep the profile visible even when the game title needs an ellipsis.
+   int available=370;
+   int reserved=split<0?0:Math.Min(250,TextRenderer.MeasureText(target,profileStatus.Font).Width+6);
+   status.Width=split<0?available:Math.Min(available-reserved,TextRenderer.MeasureText(source,status.Font).Width+3);
+   status.Text=source;
+   profileStatus.SetBounds(status.Right,status.Top,available-status.Width,status.Height);
+   profileStatus.Text=target;profileStatus.Visible=split>=0;
+   tips.SetToolTip(status,value);tips.SetToolTip(profileStatus,value);
+ }
  void Add(string exe,int id,string title=null,int atmosphere=0){
   int index=grid.Rows.Add(exe,id,atmosphere==1||atmosphere==2?atmosphere:0);
   var cell=grid.Rows[index].Cells[0];
@@ -427,7 +451,9 @@ class Options:Form {
    var title=Txt("Atmos AutoSwitch",85,16,395,39,17,true);
    title.Width=TextRenderer.MeasureText(title.Text,title.Font).Width+3;
    versionLabel=Txt("v"+typeof(Pilot).Assembly.GetName().Version.ToString(3),title.Right+3,29,86,21,8.5f);
-   status=Txt("",101,51,368,27,9.5f);status.AutoEllipsis=true;
+   status=new StatusLabel{Bounds=new Rectangle(105,49,370,33),Font=new Font("Segoe UI",12.5f,FontStyle.Bold)};
+   profileStatus=new StatusLabel{Bounds=new Rectangle(105,49,0,33),Font=status.Font};
+   Controls.Add(status);Controls.Add(profileStatus);
    mode=Math.Max(0,Array.IndexOf(modes,c.Theme));
    string[] symbols={"\uE708","\uE706","\uE7F8"};
    for(int i=0;i<3;i++){
