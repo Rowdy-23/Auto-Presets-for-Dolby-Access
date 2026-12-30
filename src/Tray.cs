@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Linq;
 
 partial class Pilot {
  int matchedPid,knownProfile=-1,pauseKind;
@@ -90,20 +91,81 @@ partial class Pilot {
    return heading+"\n"+name+"\n"+Short(device,room-name.Length);
  }
  bool reading;
+ int idleProfile=-1,profileGeneration;
+ bool liveProfile;
+ DateTime lastObservation;
+ internal string DisplayStatus {
+   get {
+     if(status!=T.Idle&&status!=T.Disabled)return status;
+     if(idleProfile<0)return status;
+     return (liveProfile?T.Profile:T.LastProfile)+" → "+Access.Names[idleProfile];
+   }
+ }
+ void ConfirmProfile(int id){
+   profileGeneration++;
+   idleProfile=knownProfile=id;liveProfile=true;
+   lastObservation=DateTime.UtcNow;
+   try{File.WriteAllText(Local("last-profile"),Access.Keys[id]);}catch(Exception ex){Log(ex.Message);}
+ }
+ internal static int ReadLastProfile(string folder,DateTime after){
+   try{
+     var files=new DirectoryInfo(folder).GetFiles("DolbyAccess_????????.log")
+       .Where(f=>f.LastWriteTimeUtc>after).OrderByDescending(f=>f.LastWriteTimeUtc).Take(3);
+     foreach(var f in files){
+       using(var stream=new FileStream(f.FullName,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){
+         stream.Position=Math.Max(0,stream.Length-262144);
+         using(var reader=new StreamReader(stream)){
+           foreach(var line in reader.ReadToEnd().Split('\n').Reverse()){
+             const string marker="::Selected profile: ";
+             int at=line.IndexOf(marker,StringComparison.Ordinal);
+             if(at<0||!line.Contains("AudioPipelineControllerBase"))continue;
+             return Array.IndexOf(Access.Keys,line.Substring(at+marker.Length).Trim().ToLowerInvariant());
+           }
+         }
+       }
+     }
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+   return -1;
+ }
+ void LoadIdleProfile(){
+   try{
+     var cache=Local("last-profile");
+     if(File.Exists(cache)){
+       idleProfile=Array.IndexOf(Access.Keys,File.ReadAllText(cache).Trim());
+       if(idleProfile>=0)lastObservation=File.GetLastWriteTimeUtc(cache);
+     }
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+   ReadHistory();
+ }
+ void ReadHistory(){
+   var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+      @"Packages\DolbyLaboratories.DolbyAccess_rz1tebttyb220\LocalCache");
+   var now=DateTime.UtcNow;
+   int id=ReadLastProfile(folder,lastObservation);
+   if(id>=0){idleProfile=id;lastObservation=now;}
+ }
  DateTime nextRead;
  async void ProbeProfile(){
    if(reading||busy||DateTime.UtcNow<nextRead)return;
    reading=true;nextRead=DateTime.UtcNow.AddSeconds(6);
    try{
+     int generation=profileGeneration;
      int p=await Task.Run(()=>Access.VisibleProfile());
-     if(p>=0&&!busy)knownProfile=p;
+     if(busy||generation!=profileGeneration)return;
+     if(p>=0){
+       if(p!=idleProfile||!liveProfile)ConfirmProfile(p);
+     }else{
+       liveProfile=false;
+       if(status==T.Idle||status==T.Disabled)ReadHistory();
+     }
+     if(options!=null&&!options.IsDisposed)options.RefreshStatus();
    }finally{reading=false;}
  }
  void RefreshTip(){
    ProbeProfile();
    string mode="?",device=T.Unknown;
    try{var id=Spatial.DefaultDevice();device=Spatial.Name(id);mode=T.AtmosState(Spatial.Read(id)==Spatial.Dolby);}catch{}
-   string profile=knownProfile>=0?Access.Names[knownProfile]:"—";
+   string profile=idleProfile>=0?Access.Names[idleProfile]:"—";
    string source=manual>=0?T.Manual:matchedPid>0?from:cfg.Auto?T.Idle:T.Disabled;
    if(pauseKind!=0)source=T.Pause+" • "+source;
    string tip=Tip(mode,profile,source,device);

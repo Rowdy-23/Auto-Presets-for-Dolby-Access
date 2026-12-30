@@ -111,7 +111,36 @@ partial class Pilot:ApplicationContext {
   from="";return -1;
  }
  public void Reset(){candidate=-9;applied=-1;last="";retry=DateTime.MinValue;manual=-1;}
- public void Choose(int m){EndPause();Reset();manual=m;if(m<0){cfg.Auto=true;cfg.Save();}Tick();}
+ public void Choose(int m){EndPause();Reset();manual=m;if(m<0){cfg.Auto=true;cfg.Save();}else if(!busy)ClearRestore();Tick();}
+ int expectedProfile=-1;
+ string RestorePath {get{return Local("pending-profile.txt");}}
+ void ClearRestore(){
+   previous=expectedProfile=-1;profileDevice=Guid.Empty;
+   try{File.Delete(RestorePath);}catch(Exception ex){Log(ex.Message);}
+ }
+ void LoadRestore(){
+   try{
+     if(!File.Exists(RestorePath))return;
+     if(!cfg.Restore||!cfg.Auto){ClearRestore();return;}
+     string[] data=File.ReadAllLines(RestorePath);
+     Guid id;
+     if(data.Length!=3||!Guid.TryParse(data[0],out id)||id==Guid.Empty)return;
+     int start=Array.IndexOf(Access.Keys,data[1]),lastSet=Array.IndexOf(Access.Keys,data[2]);
+     if(start<0||lastSet<0)return;
+     previous=start;expectedProfile=lastSet;profileDevice=id;
+   }catch(Exception ex){Log(ex.Message);}
+ }
+ void RememberRestore(Guid device,int current,int goal){
+   if(device==Guid.Empty)throw new IOException(T.ChangedOutput);
+   if(previous>=0&&profileDevice!=device)throw new IOException(T.ChangedOutput);
+   int start=previous>=0&&current==expectedProfile?previous:current;
+   if(start==goal&&current==goal){if(previous>=0)ClearRestore();return;}
+   string tmp=RestorePath+".new";
+   Directory.CreateDirectory(Config.Folder);
+   File.WriteAllLines(tmp,new[]{device.ToString(),Access.Keys[start],Access.Keys[goal]});
+   if(File.Exists(RestorePath))File.Replace(tmp,RestorePath,null);else File.Move(tmp,RestorePath);
+   previous=start;expectedProfile=goal;profileDevice=device;
+ }
  readonly Dictionary<int,Guid> gameOutputs=new Dictionary<int,Guid>();
  internal bool AcceptDevice(int pid,Guid id){
   if(!gameOutputs.TryGetValue(pid,out sessionDevice))gameOutputs[pid]=sessionDevice=id;
@@ -136,7 +165,7 @@ partial class Pilot:ApplicationContext {
     }catch(Exception){Status(T.ChangedOutput);return;}
   }
   if(returning&&!spatial.Active){
-   if(previous<0||!cfg.Restore){previous=applied=-1;candidate=-9;Status(T.Idle);return;}
+   if(previous<0||!cfg.Restore){if(previous>=0)ClearRestore();applied=-1;candidate=-9;Status(T.Idle);return;}
    if(profileDevice!=Guid.Empty){
     try{if(Spatial.DefaultDevice()!=profileDevice){Status(T.ChangedOutput);return;}}
     catch{Status(T.ChangedOutput);return;}
@@ -154,10 +183,9 @@ partial class Pilot:ApplicationContext {
   }
   if(want<0||want>=Access.Keys.Length)return;
   if(applied==want&&(knownProfile<0||knownProfile==want||!returning)){
-    if(returning)previous=-1;
+    if(returning)ClearRestore();
     Status(from+"  →  "+Access.Names[want]);return;
   }
-  if(returning&&knownProfile>=0&&knownProfile!=applied){previous=applied=-1;Status(T.Idle);return;}
   if(Access.Window()==IntPtr.Zero)Status(T.Launching);
   Apply(want,returning,from);
  }
@@ -174,14 +202,19 @@ partial class Pilot:ApplicationContext {
   finally{busy=false;}
  }
  async void Apply(int goal,bool returning,string source){
-  busy=true;int old=-1;var stamp=candidate;
+  busy=true;var stamp=candidate;
+  bool remember=!returning&&manual<0&&cfg.Restore;
   Guid applyDevice=Guid.Empty;
   try{applyDevice=Spatial.DefaultDevice();}catch{}
   try{
-    int result=await Task.Run(()=>Access.Set(goal,x=>old=x));
-    knownProfile=result;
-    if(previous<0&&!returning&&manual<0){previous=old;profileDevice=applyDevice;}
-    if(returning)previous=-1;
+    int result=await Task.Run(()=>Access.Set(goal,x=>{
+      if(returning||remember){
+        if(Spatial.DefaultDevice()!=applyDevice||(returning&&applyDevice!=profileDevice))throw new IOException(T.ChangedOutput);
+        if(remember)RememberRestore(applyDevice,x,goal);
+      }
+    },returning?expectedProfile:-1));
+    ConfirmProfile(result);
+    if(returning||manual>=0||!cfg.Restore)ClearRestore();
     applied=stamp==candidate?result:-1;
     Status(source+"  →  "+Access.Names[result]);
   }catch(Exception e){Status(T.Error+e.Message);retry=DateTime.UtcNow.AddMinutes(2);}
@@ -217,6 +250,8 @@ partial class Pilot:ApplicationContext {
  }
  public Pilot(bool show,bool explain=false){
   cfg=Config.Load();Skin.Night=Skin.Dark(cfg.Theme);T.Use(cfg.Language);status=T.Idle;
+  LoadIdleProfile();
+  LoadRestore();
   var menu=new ContextMenuStrip();menu.Font=new Font("Segoe UI",10);
   var edit=menu.Items.Add(T.Settings,null,(s,e)=>Settings());
   edit.Font=new Font(menu.Font,FontStyle.Bold);
@@ -389,7 +424,7 @@ class Options:Form {
  public void RefreshStatus(){
    if(IsDisposed)return;
    RefreshPause();
-   string value=app.status??"";
+   string value=app.DisplayStatus??"";
    if(displayedStatus==value)return;
    displayedStatus=value;
    int split=value.LastIndexOf(" → ",StringComparison.Ordinal);

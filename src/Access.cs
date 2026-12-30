@@ -55,7 +55,7 @@ class Access {
    }
    throw new Exception(T.Timeout);
  }
- internal static int Set(int desired,Action<int> before){
+ internal static int Set(int desired,Action<int> before,int expected=-1){
    IntPtr fg=GetForegroundWindow(),h=Window();
    bool own=h==IntPtr.Zero;
    if(own)h=Launch();
@@ -78,7 +78,7 @@ class Access {
    }
    if(current<0)throw new Exception(T.NoProfiles);
    if(before!=null)before(current);
-   if(desired<0||current==desired){done=true;return current;}
+   if(desired<0||current==desired||(expected>=0&&current!=expected)){done=true;return current;}
    var a=Get(root,Prefix+Keys[desired]);
    if(a==null)throw new Exception(T.Unavailable);
    if(Window()!=h)throw new Exception(T.Changed);

@@ -6,6 +6,7 @@ using System.Globalization;
 
 // Each row follows Codes, without the automatic option.
 internal static class T {
+    internal static string LastProfile {get{return Pick("Останній профіль","Last known preset","Letztes Profil","Ostatni profil","Dernier profil","Último perfil");}}
     internal static readonly string[] Codes = {"auto","uk","en","de","pl","fr","es"};
     internal static readonly string[] Labels = {"","Українська","English","Deutsch","Polski","Français","Español"};
     static volatile int index = 1;

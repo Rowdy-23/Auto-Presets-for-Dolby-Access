@@ -51,7 +51,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download `AtmosAutoSwitch-1.4.3-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
+1. Download `AtmosAutoSwitch-1.4.4-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save. Use **Add manually** to type the process name. **Remove** deletes only the selected rule.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
@@ -69,6 +69,7 @@ You can also choose Voice or Custom 1–3. Rules use the executable name. The fo
 - The utility uses Windows UI Automation. A Dolby Access update that changes control IDs can interrupt switching. Steam detection uses the installation path, so add an explicit rule for any missed game.
 - Exit any running version of Auto Presets or the old Preset Pilot before launching this version. They share a single-instance lock and settings.
 - Settings, backups and a local status log with app names are stored in `%LOCALAPPDATA%\PresetPilot`. The utility sends no telemetry. Optional login startup uses the current user's Run entry named `PresetPilot`. Disable startup before moving or removing the executable.
+- When idle, the header shows the selected preset or the last known preset from the local Dolby Access log or cache (`last-profile`). With restoration enabled, `pending-profile.txt` saves the output device and preset names before switching so that a restart during playback preserves the original preset.
 
 ## Build
 
