@@ -18,10 +18,11 @@ internal static partial class T {
         Pick("Ігри Steam","Steam detection","Steam-Spiele","Gry Steam","Jeux Steam","Juegos de Steam"),
         Pick("Автозапуск","Windows startup","Autostart","Autostart","Démarrage","Inicio automático")};}}
     internal static string[] QuickHints {get{return new[]{Switch,Restore,Steam,Startup};}}
+    internal static string CustomGroup {get{return Pick("Власні","Custom","Eigene","Własne","Perso","Personal");}}
     internal static string QuickName(int i){
         if(i<0)return Pick("Авто","Auto","Auto","Auto","Auto","Auto");
         if(i<4)return Profiles[i];
-        return Pick("Власний","Custom","Eigenes","Własny","Perso","Personal")+" "+(i-3);
+        return (i-3).ToString();
     }
     internal static string Background {get{return Pick("Фонове перемикання (бета)","Background switching (beta)","Im Hintergrund wechseln (Beta)","Przełączanie w tle (beta)","Bascule en arrière-plan (bêta)","Cambio en segundo plano (beta)");}}
     internal static string Setup {get{return Pick("Калібрувати пристрій","Calibrate device","Gerät kalibrieren","Kalibruj urządzenie","Calibrer le périphérique","Calibrar dispositivo");}}

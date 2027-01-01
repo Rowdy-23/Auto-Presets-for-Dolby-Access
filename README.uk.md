@@ -18,7 +18,7 @@
     <img src="docs/screenshots/uk-dark.png" alt="Профілі та правила програм" width="760">
   </picture>
   <br>
-  <sub>1.5.6 &nbsp;·&nbsp; <a href="docs/screenshots/uk-dark.png">Темна тема</a> &nbsp;·&nbsp; <a href="docs/screenshots/uk-light.png">Світла тема</a></sub>
+  <sub>1.6.1 &nbsp;·&nbsp; <a href="docs/screenshots/uk-dark.png">Темна тема</a> &nbsp;·&nbsp; <a href="docs/screenshots/uk-light.png">Світла тема</a></sub>
 </p>
 
 ## Перемикання без вікна Dolby Access
@@ -58,7 +58,7 @@
 ## Початок роботи
 
 1. Налаштуй [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) і Dolby Atmos for Headphones на Windows 11 x64 з .NET Framework 4.8.
-2. Розпакуй [архів](../../releases/latest). Для запуску достатньо одного `AtmosAutoSwitch.exe` без цифрового підпису. Для переходу з 1.5.6 закрий утиліту через трей і заміни `AtmosAutoSwitch.exe` вручну. Старий механізм оновлення вимагає файлів SVCL. Версія 1.6.0 працює без них.
+2. Розпакуй [архів](../../releases/latest). Для запуску достатньо одного `AtmosAutoSwitch.exe` без цифрового підпису. Для переходу з 1.5.6 закрий утиліту через трей і заміни `AtmosAutoSwitch.exe` вручну. Старий механізм оновлення вимагає файлів SVCL. Починаючи з 1.6.0, скористайся кнопкою **«Перевірити оновлення»**.
 3. Запусти утиліту, налаштуй правила та натисни **«Зберегти»**. Щоб відкрити налаштування знову, двічі клацни значок у треї.
 
 > [!IMPORTANT]

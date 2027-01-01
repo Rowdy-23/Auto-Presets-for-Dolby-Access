@@ -18,7 +18,7 @@ Turn Atmos off for a competitive game, switch to Movie when mpv opens, then rest
     <img src="docs/screenshots/en-dark.png" alt="Preset shortcuts and per-app rules" width="760">
   </picture>
   <br>
-  <sub>1.5.6 &nbsp;·&nbsp; <a href="docs/screenshots/en-dark.png">Dark</a> &nbsp;·&nbsp; <a href="docs/screenshots/en-light.png">Light</a></sub>
+  <sub>1.6.1 &nbsp;·&nbsp; <a href="docs/screenshots/en-dark.png">Dark</a> &nbsp;·&nbsp; <a href="docs/screenshots/en-light.png">Light</a></sub>
 </p>
 
 ## Switch presets without opening Dolby Access
@@ -58,7 +58,7 @@ Enable **Steam detection** to scan installed games at startup or click **Scan St
 ## Get started
 
 1. Set up [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) and Dolby Atmos for Headphones on Windows 11 x64 with .NET Framework 4.8.
-2. Extract the [release ZIP](../../releases/latest). Only the unsigned `AtmosAutoSwitch.exe` is required. To upgrade from 1.5.6, exit from the tray and replace `AtmosAutoSwitch.exe` manually. The old updater requires SVCL files. Version 1.6.0 runs without them.
+2. Extract the [release ZIP](../../releases/latest). Only the unsigned `AtmosAutoSwitch.exe` is required. To upgrade from 1.5.6, exit from the tray and replace `AtmosAutoSwitch.exe` manually. The old updater requires SVCL files. Starting with 1.6.0, use **Check for updates** in the app.
 3. Launch the utility, set your rules and click **Save**. Double-click the tray icon to reopen settings.
 
 > [!IMPORTANT]

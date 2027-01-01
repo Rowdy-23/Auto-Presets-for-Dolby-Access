@@ -127,6 +127,19 @@ class ActionButton:Button {
         Skin.Text(g,Text,Font,new Rectangle(left+24,dy,width,Height),ink,true);
         if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,new Rectangle(5,5,Width-10,Height-10),ink,Skin.Panel);
     }
+    internal bool PresetTab;
+    void PaintPreset(Graphics g){
+        Color ink=!Enabled?Skin.Muted:Primary?Skin.Accent:hover?Skin.Ink:Skin.Muted;
+        if(Primary||hover&&Enabled)
+            Skin.Round(g,ClientRectangle,9,Primary?Skin.Selected:Skin.Raised,Color.Empty);
+        int offset=Glyph.Length==0?0:22;
+        if(offset!=0){
+            int left=(Width-offset-TextRenderer.MeasureText(Text,Font).Width)/2;
+            Skin.Symbol(g,Glyph,left+9,Height/2,ink,11);
+        }
+        Skin.Text(g,Text,Font,new Rectangle(offset,0,Width-offset,Height),ink,true);
+        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,new Rectangle(3,3,Width-6,Height-6),ink,Skin.Bg);
+    }
     public bool Primary,Chosen;
     public string Glyph="";
     bool hover;
@@ -135,6 +148,7 @@ class ActionButton:Button {
     protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(Parent.BackColor);
+        if(PresetTab){PaintPreset(g);return;}
         if(ActionKind!=ToolAction.None){PaintTool(g);return;}
         Color fill=Primary?Skin.Accent:Chosen?Skin.Selected:hover?Skin.Raised:Skin.Panel;
         Color ink=Primary?Skin.OnAccent:Chosen?Skin.Accent:Skin.Ink;

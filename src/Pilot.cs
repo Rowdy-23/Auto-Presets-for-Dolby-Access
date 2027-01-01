@@ -381,14 +381,15 @@ partial class Options:Form {
   Skin.Round(g,new Rectangle(24,158,832,52),12,Skin.Panel,Skin.Line);
   using(var p=new Pen(Skin.Line)){
     for(int x=232;x<856;x+=208)g.DrawLine(p,x,172,x,196);
+    g.DrawLine(p,602,225,602,241);
     g.DrawLine(p,24,701,856,701);
   }
-  Skin.Round(g,new Rectangle(24,323,832,257),11,Skin.Panel,Skin.Line);
+  Skin.Round(g,new Rectangle(24,303,832,277),11,Skin.Panel,Skin.Line);
   Skin.Round(g,new Rectangle(24,588,832,50),12,Skin.Panel,Skin.Line);
   Skin.Symbol(g,"\uE946",36,734,Skin.Accent,13);
   g.DrawIcon(headerIcon,new Rectangle(24,22,48,48));
   using(var b=new SolidBrush(auto.Checked?Skin.Accent:Skin.Muted))g.FillEllipse(b,90,61,10,10);
-  Skin.Round(g,new Rectangle(741,281,115,32),8,Skin.Panel,Skin.Line);
+  Skin.Round(g,new Rectangle(741,261,115,32),8,Skin.Panel,Skin.Line);
   Skin.Round(g,new Rectangle(647,23,209,43),9,Skin.Panel,Skin.Line);
  }
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);Skin.Caption(Handle);}
@@ -400,7 +401,7 @@ partial class Options:Form {
    hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
    setupState.BackColor=Skin.Panel;setupState.ForeColor=Skin.Muted;
    heading.Width=TextRenderer.MeasureText(T.Rules,heading.Font).Width+3;
-   count.Location=new Point(heading.Right+9,281);
+   count.Location=new Point(heading.Right+9,261);
    count.BackColor=Skin.Selected;
    delay.BackColor=language.BackColor=Skin.Panel;delay.ForeColor=language.ForeColor=Skin.Ink;
    for(int i=0;i<3;i++){
@@ -477,16 +478,18 @@ partial class Options:Form {
    }
  }
  void QuickButtons(){
-   int x=24;
+   string[] icons={"\uE8AB","\uE7FC","\uE714","\uE8D6","\uE720","","",""};
+   var custom=Txt(()=>T.CustomGroup,611,218,99,30,9.5f);
+   custom.TextAlign=ContentAlignment.MiddleCenter;
    for(int i=0;i<8;i++){
     int preset=i-1;
-    int width=i<5?94:104;
-    var b=(ActionButton)Btn(()=>T.QuickName(preset),x,222,width,false,()=>app.Choose(preset));
-    b.Font=new Font("Segoe UI Semibold",10);
+    int x=i<5?24+115*i:714+49*(i-5);
+    int width=i<5?111:44;
+    var b=(ActionButton)Btn(()=>T.QuickName(preset),x,218,width,false,()=>app.Choose(preset));
+    b.PresetTab=true;b.Glyph=icons[i];b.Height=30;b.Font=new Font("Segoe UI Semibold",10);
     Action label=()=>{b.AccessibleName=preset<0?T.Automatic:T.Profiles[preset];tips.SetToolTip(b,b.AccessibleName);};
-    label();translate.Add(label);quick[i]=b;x+=width+7;
+    label();translate.Add(label);quick[i]=b;
    }
-   quick[7].Width=856-quick[7].Left;
    RefreshQuick();
  }
  public void RefreshStatus(){
@@ -582,17 +585,17 @@ partial class Options:Form {
    steam=Compact(2,"\uE7FC",c.Steam);
    using(var k=Registry.CurrentUser.OpenSubKey(Run))start=Compact(3,"\uE7E8",k!=null&&k.GetValue("PresetPilot")!=null);
    QuickButtons();
-   heading=Txt(()=>T.Rules,21,277,247,37,14,true);
-   scanButton=Btn(()=>app.Scanning?T.Scanning:T.ScanSteam,335,280,209,false,()=>app.ScanSteam(true));
+   heading=Txt(()=>T.Rules,21,257,247,37,14,true);
+   scanButton=Btn(()=>app.Scanning?T.Scanning:T.ScanSteam,335,260,209,false,()=>app.ScanSteam(true));
    scanButton.Height=34;scanButton.Enabled=!app.Scanning;
-   count=Txt("",270,281,36,27,9,true);count.TextAlign=ContentAlignment.MiddleCenter;count.BringToFront();
-   Txt(()=>T.Delay,572,279,155,35,10).TextAlign=ContentAlignment.MiddleRight;
-   delay=new Stepper{BorderStyle=BorderStyle.None,TextAlign=HorizontalAlignment.Center,Value=c.Delay,Location=new Point(779,287),Width=39};Controls.Add(delay);
-   var minus=new ActionButton{Text="−",Location=new Point(741,281),Size=new Size(33,32)};
-   var plus=new ActionButton{Text="+",Location=new Point(823,281),Size=new Size(33,32)};
+   count=Txt("",270,261,36,27,9,true);count.TextAlign=ContentAlignment.MiddleCenter;count.BringToFront();
+   Txt(()=>T.Delay,572,259,155,35,10).TextAlign=ContentAlignment.MiddleRight;
+   delay=new Stepper{BorderStyle=BorderStyle.None,TextAlign=HorizontalAlignment.Center,Value=c.Delay,Location=new Point(779,267),Width=39};Controls.Add(delay);
+   var minus=new ActionButton{Text="−",Location=new Point(741,261),Size=new Size(33,32)};
+   var plus=new ActionButton{Text="+",Location=new Point(823,261),Size=new Size(33,32)};
    minus.Click+=(s,e)=>delay.DownButton();plus.Click+=(s,e)=>delay.UpButton();
    Controls.Add(minus);Controls.Add(plus);
-   grid=new RulesTable{Location=new Point(27,326),Size=new Size(826,251),BorderStyle=BorderStyle.None,RowHeadersVisible=false,AllowUserToAddRows=false,AllowUserToResizeRows=false,AllowUserToResizeColumns=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,EnableHeadersVisualStyles=false,ColumnHeadersHeight=33,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing,CellBorderStyle=DataGridViewCellBorderStyle.None,ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None,EditMode=DataGridViewEditMode.EditOnKeystrokeOrF2};
+   grid=new RulesTable{Location=new Point(27,306),Size=new Size(826,271),BorderStyle=BorderStyle.None,RowHeadersVisible=false,AllowUserToAddRows=false,AllowUserToResizeRows=false,AllowUserToResizeColumns=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,EnableHeadersVisualStyles=false,ColumnHeadersHeight=33,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing,CellBorderStyle=DataGridViewCellBorderStyle.None,ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None,EditMode=DataGridViewEditMode.EditOnKeystrokeOrF2};
    grid.RowTemplate.Height=36;
    grid.ColumnHeadersDefaultCellStyle.Padding=new Padding(13,0,0,0);
    grid.DefaultCellStyle.Padding=new Padding(8,0,0,0);
