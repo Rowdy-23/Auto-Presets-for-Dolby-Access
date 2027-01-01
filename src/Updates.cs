@@ -54,13 +54,13 @@ internal static class Updates {
  internal static Offer Latest(Version installed=null){
     return Parse(System.Text.Encoding.UTF8.GetString(Fetch("https://api.github.com/repos/"+Repo+"/releases/latest",1500000)),installed??Current);
  }
- internal static readonly string[] Files={"LICENSE","NOTICE.txt","spatial/readme.txt","spatial/svcl.chm","spatial/svcl.exe","AtmosAutoSwitch.exe"};
+ internal static readonly string[] Files={"LICENSE","NOTICE.txt","AtmosAutoSwitch.exe"};
  internal static void Stage(Offer offer,string dir,byte[] bytes){
    using(var sha=SHA256.Create()){
      if(!string.Equals(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-",""),offer.hash,StringComparison.OrdinalIgnoreCase))
        throw new InvalidDataException("ZIP checksum");
    }
-   Directory.CreateDirectory(Path.Combine(dir,"spatial"));
+   Directory.CreateDirectory(dir);
    using(var zip=new ZipArchive(new MemoryStream(bytes),ZipArchiveMode.Read)){
      foreach(string name in Files){
        var entry=zip.Entries.Single(x=>x.FullName.Replace('\\','/')==name);
@@ -69,8 +69,6 @@ internal static class Updates {
    }
    var info=FileVersionInfo.GetVersionInfo(Path.Combine(dir,"AtmosAutoSwitch.exe"));
    if(info.ProductName!="Atmos AutoSwitch"||info.FileVersion!=offer.version.ToString()+".0")throw new InvalidDataException("Version mismatch");
-   using(var sha=SHA256.Create())using(var file=File.OpenRead(Path.Combine(dir,"spatial/svcl.exe")))
-     if(BitConverter.ToString(sha.ComputeHash(file)).Replace("-","")!=Spatial.Hash)throw new InvalidDataException("SVCL checksum");
  }
  internal static string Download(Offer offer){
    string dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,".update-"+Guid.NewGuid().ToString("N"));
@@ -78,9 +76,7 @@ internal static class Updates {
  }
  internal static void Install(string dir,string exe,Action start){
    string root=Path.GetDirectoryName(exe),backup=Path.Combine(dir,"previous");
-   Directory.CreateDirectory(Path.Combine(backup,"spatial"));
-   Directory.CreateDirectory(Path.Combine(root,"spatial"));
-   if((File.GetAttributes(Path.Combine(root,"spatial"))&FileAttributes.ReparsePoint)!=0)throw new IOException();
+   Directory.CreateDirectory(backup);
    var undo=new Stack<Action>();
    try{
      foreach(string name in Files){
@@ -88,7 +84,6 @@ internal static class Updates {
        string old=Path.Combine(backup,name);
        if(File.Exists(dest)&&name!="AtmosAutoSwitch.exe"){
          // Leave existing support files untouched, especially in shared folders.
-         if(name=="spatial/svcl.exe"&&!File.ReadAllBytes(dest).SequenceEqual(File.ReadAllBytes(Path.Combine(dir,name))))throw new IOException("SVCL mismatch");
          continue;
        }
        if(File.Exists(dest)){

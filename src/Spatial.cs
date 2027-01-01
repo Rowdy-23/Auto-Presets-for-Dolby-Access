@@ -3,16 +3,14 @@
 
 using System;
 using System.IO;
-using System.Diagnostics;
+using Windows.Media.Audio;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Threading;
 using Microsoft.Win32;
 
 // The default render endpoint is shared by all applications.
 internal sealed class Spatial {
     internal static readonly Guid Dolby = new Guid("1459ac38-3875-49bf-bb59-0fe80f4d395d");
-    internal const string Hash="0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38";
     [ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Devices {}
     [ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IDevices {
@@ -72,15 +70,25 @@ internal sealed class Spatial {
         }
     }
     static void Set(Guid id,Guid format){
-        string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"spatial","svcl.exe");
-        using(var stream=File.Open(file,FileMode.Open,FileAccess.Read,FileShare.Read))
-        using(var sha=SHA256.Create()){
-            if(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","")!=Hash)
-                throw new IOException("Unexpected SVCL checksum");
-            string args="/SetSpatial {0.0.0.00000000}."+id.ToString("B")+" "+(format==Guid.Empty?"\"\"":format.ToString("B"));
-            using(var p=Process.Start(new ProcessStartInfo(file,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.GetDirectoryName(file)})){
-                if(!p.WaitForExit(5000)){p.Kill();throw new TimeoutException();}
+        // Use the original render endpoint even if Windows has switched outputs.
+        string path=@"\\?\SWD#MMDEVAPI#{0.0.0.00000000}."+id.ToString("B")+"#{e6327cad-dcec-4949-ae8a-991e976a79d2}";
+        var config=SpatialAudioDeviceConfiguration.GetForDeviceId(path);
+        if(config==null)throw new IOException("Audio endpoint unavailable");
+        // Windows represents Off as the zero GUID, not an empty string.
+        string subtype=format.ToString("B").ToUpperInvariant();
+        if(format!=Guid.Empty&&!config.IsSpatialAudioFormatSupported(subtype))
+            throw new IOException("Unsupported spatial format");
+        var op=config.SetDefaultSpatialAudioFormatAsync(subtype);
+        try{
+            for(int i=0;op.Status==Windows.Foundation.AsyncStatus.Started;i++){
+                if(i>=200){op.Cancel();throw new TimeoutException("Spatial format change timed out");}
+                Thread.Sleep(25);
             }
+            var result=op.GetResults();
+            if(result.Status!=SetDefaultSpatialAudioFormatStatus.Succeeded)
+                throw new IOException("Windows spatial audio: "+result.Status);
+        }finally{
+            if(op.Status!=Windows.Foundation.AsyncStatus.Started)op.Close();
         }
         for(int i=0;i<15;i++){
             Thread.Sleep(100);

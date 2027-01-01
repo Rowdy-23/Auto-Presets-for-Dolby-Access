@@ -35,7 +35,7 @@ Choose **Dolby Atmos** for each app and save. **Unchanged** keeps the existing p
 
 Windows applies this to the default output, including other apps playing on it. When the rule ends, the utility restores the original format independently of profile restoration. Exit through the tray to restore it before closing. A forced shutdown can leave the last mode active.
 
-The Windows ZIP includes all files from NirSoft SVCL 1.28. If building from source, extract [NirSoft SVCL x64](https://www.nirsoft.net/utils/sound_volume_command_line.html) 1.28 into `spatial` beside the app. The utility checks `spatial\svcl.exe` against SHA-256 `0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38` before running it. Other builds are rejected. Unrecognized Windows endpoint properties stop switching.
+Version 1.6.0 switches spatial sound through Windows. If Windows rejects the change, check Dolby Atmos for Headphones availability in the output device settings.
 
 ## Tray, pause and updates
 
@@ -71,7 +71,7 @@ Choose **Language** in the upper right to preview English, Ukrainian, German, Po
 
 ## Quick start
 
-1. Download ZIP from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
+1. Download ZIP from [Releases](../../releases/latest). Extract the archive. The app is unsigned. To upgrade from 1.5.6, exit from the tray and replace `AtmosAutoSwitch.exe` manually. The old updater requires SVCL files. Version 1.6.0 runs without them. If upgrading with Windows startup enabled, save settings again to update the startup path.
 2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save. Use **Add manually** to type the process name. **Remove** deletes only the selected rule.
 3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
 
@@ -100,5 +100,3 @@ Run `build.cmd` from the checked-out repository on 64-bit Windows. It uses the s
 Copyright © 2026 Volodymyr Kikena
 
 Atmos AutoSwitch is licensed under the [GNU General Public License version 3](LICENSE) (`GPL-3.0-only`). Keep copyright and license notices when redistributing it. Provide corresponding source for binaries as required by GPLv3. This software comes without warranty.
-
-The optional [NirSoft SVCL](https://www.nirsoft.net/utils/sound_volume_command_line.html) utility in the `spatial` folder has separate terms. GPLv3 does not cover SVCL. Do not sell the archive containing SVCL or include SVCL in a commercial product. See [NOTICE.txt](NOTICE.txt) and the included `spatial/readme.txt`.

@@ -40,7 +40,7 @@ Enable **Steam detection** to scan installed games at startup or click **Scan St
 
 [See the Hogwarts Legacy guide](docs/screenshots/en-guide.png) · [Browse the game catalog](src/games.json)
 
-**Background catalog updates.** Version 1.5.6 includes 10 offline guides. Daily and manual update checks fetch newer guidance from GitHub independently of app releases. Your game list stays on your PC. Choose **Apply recommendations**, review the selected rule and click **Save**. Your in-game settings stay unchanged.
+**Background catalog updates.** The app includes 10 offline guides. Daily and manual update checks fetch newer guidance from GitHub independently of app releases. Your game list stays on your PC. Choose **Apply recommendations**, review the selected rule and click **Save**. Your in-game settings stay unchanged.
 
 ## Features
 
@@ -58,7 +58,7 @@ Enable **Steam detection** to scan installed games at startup or click **Scan St
 ## Get started
 
 1. Set up [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) and Dolby Atmos for Headphones on Windows 11 x64 with .NET Framework 4.8.
-2. Extract the full [release ZIP](../../releases/latest). Keep the `spatial` folder beside `AtmosAutoSwitch.exe`. Both executables are unsigned.
+2. Extract the [release ZIP](../../releases/latest). Only the unsigned `AtmosAutoSwitch.exe` is required. To upgrade from 1.5.6, exit from the tray and replace `AtmosAutoSwitch.exe` manually. The old updater requires SVCL files. Version 1.6.0 runs without them.
 3. Launch the utility, set your rules and click **Save**. Double-click the tray icon to reopen settings.
 
 > [!IMPORTANT]
@@ -66,4 +66,4 @@ Enable **Steam detection** to scan installed games at startup or click **Scan St
 
 [Setup, privacy, troubleshooting and build instructions](GUIDE.md) · [Third-party notices](NOTICE.txt)
 
-© 2026 Volodymyr Kikena · [GPL-3.0-only](LICENSE). Independent utility for Dolby Access. Dolby licenses are sold separately. [NirSoft SVCL](https://www.nirsoft.net/utils/sound_volume_command_line.html) has separate distribution terms.
+© 2026 Volodymyr Kikena · [GPL-3.0-only](LICENSE). Independent utility for Dolby Access. Dolby licenses are sold separately.

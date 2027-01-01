@@ -12,12 +12,4 @@ or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the complete terms.
 Corresponding source and build instructions are available from the
 matching release tag at https://github.com/Rowdy-23/Auto-Presets-for-Dolby-Access/releases
 
-Third-party software
-The optional NirSoft SoundVolumeCommandLine (SVCL) utility is distributed
-separately in the spatial directory of the Windows archive. It is not
-covered by this GPL license. See spatial/readme.txt for its original
-license and redistribution restrictions. Do not sell or commercially
-bundle SVCL under the permissions granted for Atmos AutoSwitch.
-https://www.nirsoft.net/utils/sound_volume_command_line.html
-
 Dolby Access is a separate application and is not included.
