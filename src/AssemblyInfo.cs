@@ -6,5 +6,5 @@ using System.Reflection;
 [assembly: AssemblyProduct("Atmos AutoSwitch")]
 [assembly: AssemblyDescription("Automatic Dolby Atmos for Headphones and Dolby Access preset switching")]
 [assembly: AssemblyCopyright("Copyright © 2026 Volodymyr Kikena")]
-[assembly: AssemblyVersion("1.4.4.0")]
-[assembly: AssemblyFileVersion("1.4.4.0")]
+[assembly: AssemblyVersion("1.5.6.0")]
+[assembly: AssemblyFileVersion("1.5.6.0")]

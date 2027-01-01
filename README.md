@@ -1,84 +1,69 @@
-# Atmos AutoSwitch
+<p align="center">
+  <img src="docs/logo.png" alt="Atmos AutoSwitch" width="100" height="100">
+</p>
+<h1 align="center">Atmos AutoSwitch</h1>
+<p align="center">Switch Dolby Atmos for Headphones and Dolby Access presets automatically for each game and app.</p>
+<p align="center">
+  <a href="https://github.com/Rowdy-23/Auto-Presets-for-Dolby-Access/releases/latest"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
+  <a href="GUIDE.md">User guide</a> &nbsp;·&nbsp;
+  <a href="README.uk.md">Українською</a> &nbsp;·&nbsp;
+  <a href="LICENSE">GPL-3.0</a>
+</p>
 
-[Download the latest Windows release](../../releases/latest) · [Ukrainian guide](README.uk.md)
+Turn Atmos off for a competitive game, switch to Movie when mpv opens, then restore your previous preset when the player closes.
 
-Automatically switch **Dolby Atmos for Headphones** and **Dolby Access presets** for each game or app. The Dolby Atmos indicator shows the current headphone mode on the default Windows output. The utility runs in the Windows notification area.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en-light.png">
+    <img src="docs/screenshots/en-dark.png" alt="Preset shortcuts and per-app rules" width="760">
+  </picture>
+  <br>
+  <sub>1.5.6 &nbsp;·&nbsp; <a href="docs/screenshots/en-dark.png">Dark</a> &nbsp;·&nbsp; <a href="docs/screenshots/en-light.png">Light</a></sub>
+</p>
 
-**This independent utility works exclusively with Dolby Access.** It does not install Dolby Atmos or provide a license. It is not affiliated with Dolby Laboratories.
+## Switch presets without opening Dolby Access
+
+Enable **Background switching (beta)**, confirm calibration of all seven presets and click **Save**. Dolby Access opens for calibration. Leave it closed afterwards so preset changes happen in the background while you play or watch a movie.
+
+Calibration is specific to each output. Repeat it after editing presets. Dolby Access itself may display an older selection. Standard mode remains the default.
+
+## Does your PC game support Dolby Atmos?
+
+Enable **Steam detection** to scan installed games at startup or click **Scan Steam**. Click a badge in the **Atmos support** column or select a row and press **F1** for sources and headphone tips.
+
+| Badge | What it means |
+| --- | --- |
+| 🟢 Confirmed | Dolby or the developer confirms Atmos on PC. |
+| 🔵 3D · Community | Players have tested spatial audio. |
+| 🟠 In-game HRTF | The game has its own headphone processing. Atmos support is unconfirmed. |
+| ⚪ No data | The catalog has no verified guidance yet. |
+
+[See the Hogwarts Legacy guide](docs/screenshots/en-guide.png) · [Browse the game catalog](src/games.json)
+
+**Background catalog updates.** Version 1.5.6 includes 10 offline guides. Daily and manual update checks fetch newer guidance from GitHub independently of app releases. Your game list stays on your PC. Choose **Apply recommendations**, review the selected rule and click **Save**. Your in-game settings stay unchanged.
+
+## Features
+
+| | What you can do |
+| --- | --- |
+| **App rules** | Pick an executable or type its name. Steam game detection, friendly app names and an adjustable delay help manage your rules. |
+| **Dolby Atmos** | Choose On, Off or Unchanged per app. Off disables spatial sound and skips the preset. |
+| **Seven presets** | Choose Game, Movie, Music, Voice or Custom 1–3. Switch manually from the main window or tray or return to Auto. |
+| **Restoration** | Restore the previous preset after an app closes or crashes. Atmos mode returns to its original output independently. |
+| **Live status** | See Atmos status and the current or last known preset. Hover over the tray icon for the matching app and output. |
+| **Pause** | Pause from the window or tray for 15 minutes, an hour, the current app session or until restart. |
+| **Preferences** | Choose dark, light or system theme, six languages and optional Windows startup. Use one or more monitors. |
+| **Updates** | Check manually or daily. Confirm before the utility downloads, verifies and installs an update. |
+
+## Get started
+
+1. Set up [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) and Dolby Atmos for Headphones on Windows 11 x64 with .NET Framework 4.8.
+2. Extract the full [release ZIP](../../releases/latest). Keep the `spatial` folder beside `AtmosAutoSwitch.exe`. Both executables are unsigned.
+3. Launch the utility, set your rules and click **Save**. Double-click the tray icon to reopen settings.
 
 > [!IMPORTANT]
-> **Why does Dolby Access open by itself?** Atmos AutoSwitch may open Dolby Access for a few seconds to switch profiles. The window closes automatically after a successful switch. If Dolby Access is already open, it stays open. If switching fails, check the status message in Atmos AutoSwitch.
+> In standard mode, **Dolby Access may open briefly** to change a preset. AutoSwitch closes the window it opened after a successful switch. Audio changes affect every app using the same output.
 
-## Per-game Dolby Atmos
+[Setup, privacy, troubleshooting and build instructions](GUIDE.md) · [Third-party notices](NOTICE.txt)
 
-Choose **Dolby Atmos** for each app and save. **Unchanged** keeps the existing preset behavior. **On** selects Dolby Atmos for Headphones. **Off** disables spatial sound and skips profile selection. Add an explicit game rule to override Steam detection.
-
-Windows applies this to the default output, including other apps playing on it. When the rule ends, the utility restores the original format independently of profile restoration. Exit through the tray to restore it before closing. A forced shutdown can leave the last mode active.
-
-The Windows ZIP includes all files from NirSoft SVCL 1.28. If building from source, extract [NirSoft SVCL x64](https://www.nirsoft.net/utils/sound_volume_command_line.html) 1.28 into `spatial` beside the app. The utility checks `spatial\svcl.exe` against SHA-256 `0C4738296D253495BC995DA7B5938E27B306C8F204DC9F7D4D5D455F1D8D3E38` before running it. Other builds are rejected. Unrecognized Windows endpoint properties stop switching.
-
-## Tray, pause and updates
-
-Hover over the tray icon for Atmos status, the last confirmed preset, the triggering app and the output device. A dash means no preset has been read yet. Windows limits the tooltip length, so long names are shortened.
-
-Click **Pause** next to Dolby Atmos or use the tray menu. Pause for 15 minutes, one hour, until the matched app exits or until the utility restarts. **Resume** rechecks your rules. Pausing leaves sound as it is and defers automatic changes, including restoration.
-
-Atmos rules stay tied to the original output for that game session. Switching outputs does not transfer the game's Atmos setting to another device. After the game exits or crashes, restoration targets the original device. Keep the utility running if that device is disconnected so it can retry when it returns.
-
-Use **Check for updates** in settings or the tray menu. You can disable daily checks in the tray. Checks request the latest stable release via the GitHub API. GitHub receives normal request data including your IP address. Rules and app names stay local. After confirmation, the utility downloads the ZIP, checks its SHA-256 against GitHub metadata and restarts. Save edits first. The app folder must be writable. The previous EXE remains in a `.update-…/previous` subfolder.
-
-## Screenshots
-
-| Dark | Light |
-| --- | --- |
-| [![Application rules in dark mode](docs/screenshots/en-dark.png)](docs/screenshots/en-dark.png) | [![Application rules in light mode](docs/screenshots/en-light.png)](docs/screenshots/en-light.png) |
-
-Use the moon, sun or computer icon to choose **Dark**, **Light** or **System**. Dark is the default. Select **Save** to keep the theme or **Cancel** to undo the preview.
-
-The rules table shows app and game titles when available. The utility checks local Steam manifests, known app names and executable metadata. Hover over a name to see the executable or double-click to edit it. Matching still uses the executable name.
-
-## Before you start
-
-- Windows 11 x64 with .NET Framework 4.8. **One monitor is enough.** With multiple displays, the utility prefers a secondary screen for new windows.
-- [Dolby Access](https://apps.microsoft.com/detail/9n0866fs04w8) with working headphone profiles. Tested with Dolby Access 3.27.14810.0.
-- Set up your headphones in Dolby Access first. Open its Settings tab once. You can then close it.
-
-## Interface language
-
-Choose **Language** in the upper right to preview English, Ukrainian, German, Polish, French or Spanish. The settings window and tray menu update immediately. **Save** keeps your choice and **Cancel** restores the previous language. The selection only affects this utility.
-
-**English is the default**, including when upgrading from 1.0. Select **Use Windows language** to follow your Windows display language. Unsupported languages fall back to English. To switch from Ukrainian, look for **Мова**, select **English**, then click **Save**.
-
-## Quick start
-
-1. Download `AtmosAutoSwitch-1.4.4-win64.zip` from [Releases](../../releases/latest). Extract the entire archive and run `AtmosAutoSwitch.exe` alongside the `spatial` folder. Both executables are unsigned. If upgrading with Windows startup enabled, save settings again to update the startup path.
-2. Run the executable. Choose a profile beside each application. Use **Add .exe…** to add an app and **Save** to save. Use **Add manually** to type the process name. **Remove** deletes only the selected rule.
-3. Leave the utility running in the tray. Double-click its icon to edit rules. Right-click for a manual profile, **Automatic** to resume automation, or **Exit** to quit.
-
-| Example application | Default profile |
-| --- | --- |
-| mpv, VLC, MPC-HC, PotPlayer | Movie |
-| Spotify, AIMP, foobar2000 | Music |
-| Recognized Steam games | Game |
-
-You can also choose Voice or Custom 1–3. Rules use the executable name. The focused matching app wins. When focus moves to an unrelated window, the previous match remains active while its window exists. Otherwise the first matching rule wins. When no rule matches, the previous profile can be restored. The default delay is two seconds. Pausing playback does not close an application's window.
-
-## Limits and troubleshooting
-
-- Windows may briefly show Dolby Access or move focus. Check Dolby Access for onboarding or sign-in prompts if switching fails.
-- The utility uses Windows UI Automation. A Dolby Access update that changes control IDs can interrupt switching. Steam detection uses the installation path, so add an explicit rule for any missed game.
-- Exit any running version of Auto Presets or the old Preset Pilot before launching this version. They share a single-instance lock and settings.
-- Settings, backups and a local status log with app names are stored in `%LOCALAPPDATA%\PresetPilot`. The utility sends no telemetry. Optional login startup uses the current user's Run entry named `PresetPilot`. Disable startup before moving or removing the executable.
-- When idle, the header shows the selected preset or the last known preset from the local Dolby Access log or cache (`last-profile`). With restoration enabled, `pending-profile.txt` saves the output device and preset names before switching so that a restart during playback preserves the original preset.
-
-## Build
-
-Run `build.cmd` from the checked-out repository on 64-bit Windows. It uses the system .NET Framework compiler and creates `dist\AtmosAutoSwitch.exe`. No NuGet packages are required.
-
-## License
-
-Copyright © 2026 Volodymyr Kikena
-
-Atmos AutoSwitch is licensed under the [GNU General Public License version 3](LICENSE) (`GPL-3.0-only`). Keep copyright and license notices when redistributing it. Provide corresponding source for binaries as required by GPLv3. This software comes without warranty.
-
-The optional [NirSoft SVCL](https://www.nirsoft.net/utils/sound_volume_command_line.html) utility in the `spatial` folder has separate terms. GPLv3 does not cover SVCL. Do not sell the archive containing SVCL or include SVCL in a commercial product. See [NOTICE.txt](NOTICE.txt) and the included `spatial/readme.txt`.
+© 2026 Volodymyr Kikena · [GPL-3.0-only](LICENSE). Independent utility for Dolby Access. Dolby licenses are sold separately. [NirSoft SVCL](https://www.nirsoft.net/utils/sound_volume_command_line.html) has separate distribution terms.

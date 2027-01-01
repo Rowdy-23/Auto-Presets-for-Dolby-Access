@@ -145,18 +145,21 @@ partial class Pilot {
    if(id>=0){idleProfile=id;lastObservation=now;}
  }
  DateTime nextRead;
+ internal void RefreshMode(){profileGeneration++;nextRead=DateTime.MinValue;applied=-1;ProbeProfile();}
  async void ProbeProfile(){
    if(reading||busy||DateTime.UtcNow<nextRead)return;
    reading=true;nextRead=DateTime.UtcNow.AddSeconds(6);
    try{
      int generation=profileGeneration;
-     int p=await Task.Run(()=>Access.VisibleProfile());
+     bool bg=cfg.Background;
+     int p=await Task.Run(()=>bg?BackgroundProfiles.Read():Access.VisibleProfile());
      if(busy||generation!=profileGeneration)return;
      if(p>=0){
        if(p!=idleProfile||!liveProfile)ConfirmProfile(p);
      }else{
        liveProfile=false;
-       if(status==T.Idle||status==T.Disabled)ReadHistory();
+       if(bg)idleProfile=knownProfile=-1;
+       else if(status==T.Idle||status==T.Disabled)ReadHistory();
      }
      if(options!=null&&!options.IsDisposed)options.RefreshStatus();
    }finally{reading=false;}

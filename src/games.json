@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "990080",
+      "title": "Hogwarts Legacy",
+      "exe": "HogwartsLegacy",
+      "level": "official",
+      "tip": "hogwarts",
+      "source": "https://portkeygamessupport.wbgames.com/hc/en-us/articles/13373766442515-PlayStation-5-Xbox-Series-X-S-and-PC-Audio-FAQ"
+    },
+    {
+      "id": "2531310",
+      "title": "The Last of Us Part II Remastered",
+      "exe": "tlou-ii,tlou-ii-l",
+      "level": "official",
+      "tip": "tlou",
+      "source": "https://feedback.naughtydog.com/hc/en-us/articles/36622994683540-Audio-FAQs-and-Troubleshooting-for-The-Last-of-Us-Part-II-Remastered-PC"
+    },
+    {
+      "id": "578080",
+      "title": "PUBG: BATTLEGROUNDS",
+      "exe": "TslGame",
+      "level": "hrtf",
+      "tip": "pubg",
+      "source": "https://store.steampowered.com/news/posts/?appids=578080%2C1046180&enddate=1527141761&feed=steam_community_announcements"
+    },
+    {
+      "id": "1649240",
+      "title": "Returnal",
+      "exe": "Returnal,Returnal-Win64-Shipping",
+      "level": "official",
+      "tip": "spatial",
+      "source": "https://professional.dolby.com/gaming/gaming-news/returnal/"
+    },
+    {
+      "id": "1259420",
+      "title": "Days Gone",
+      "exe": "DaysGone",
+      "level": "community",
+      "tip": "days",
+      "source": "https://satsun.org/audio/"
+    },
+    {
+      "id": "1458140",
+      "title": "Pacific Drive",
+      "exe": "PenDriverPro-Win64-Shipping",
+      "level": "community",
+      "tip": "spatial",
+      "source": "https://satsun.org/audio/"
+    },
+    {
+      "id": "534380",
+      "title": "Dying Light 2 Stay Human",
+      "exe": "DyingLightGame_x64_rwdi",
+      "level": "community",
+      "tip": "spatial",
+      "source": "https://satsun.org/audio/"
+    },
+    {
+      "id": "1778820",
+      "title": "TEKKEN 8",
+      "exe": "Polaris-Win64-Shipping",
+      "level": "community",
+      "tip": "spatial",
+      "source": "https://satsun.org/audio/"
+    },
+    {
+      "id": "1888930",
+      "title": "The Last of Us Part I",
+      "exe": "tlou-i,tlou-i-l",
+      "level": "community",
+      "tip": "spatial",
+      "source": "https://satsun.org/audio/"
+    },
+    {
+      "id": "934700",
+      "title": "Dead Island 2",
+      "exe": "DeadIsland-Win64-Shipping",
+      "level": "community",
+      "tip": "spatial",
+      "source": "https://satsun.org/audio/"
+    }
+  ]
+}

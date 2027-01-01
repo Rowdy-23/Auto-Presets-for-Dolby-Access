@@ -20,22 +20,33 @@ internal sealed class Spatial {
         void GetDefaultAudioEndpoint(int flow,int role,out IDevice device);
     }
     [ComImport,Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IDevice {
-        void Activate(ref Guid id,int context,IntPtr options,out IntPtr result);
+    internal interface IDevice {
+        void Activate(ref Guid id,int context,ref Fx.Variant options,out IntPtr result);
         void OpenPropertyStore(int mode,out IntPtr result);
         void GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
     }
-    internal static Guid DefaultDevice(){
+    // Share one COM class across both paths. The CLR can reuse the same wrapper
+    // for the endpoint enumerator even when callers request different types.
+    internal static IDevice OpenDefault(out Guid endpoint){
         var list=(IDevices)new Devices(); IDevice device=null;
         try{
             list.GetDefaultAudioEndpoint(0,0,out device);
             string id; device.GetId(out id);
             if(!id.StartsWith("{0.0.0.00000000}.",StringComparison.Ordinal))throw new IOException();
-            return new Guid(id.Substring(id.LastIndexOf('{')));
+            endpoint=new Guid(id.Substring(id.LastIndexOf('{')));
+            var result=device;
+            device=null;
+            return result;
         }finally{
             if(device!=null)Marshal.ReleaseComObject(device);
             Marshal.ReleaseComObject(list);
         }
+    }
+    internal static Guid DefaultDevice(){
+        Guid endpoint;
+        var device=OpenDefault(out endpoint);
+        Marshal.ReleaseComObject(device);
+        return endpoint;
     }
     internal static string Name(Guid id){
         using(var root=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry64))

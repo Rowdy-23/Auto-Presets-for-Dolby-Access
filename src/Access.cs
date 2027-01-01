@@ -38,10 +38,10 @@ class Access {
  [DllImport("shell32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
  static extern bool ShellExecuteEx(ref ShellInfo info);
  [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(System.Drawing.Point pt,uint flags);
- [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] internal static extern bool PostMessage(IntPtr h,uint msg,IntPtr w,IntPtr l);
  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
- static IntPtr Launch(){
+ internal static IntPtr Launch(){
    Screen target=PreferredDisplay(Screen.AllScreens);
    if(target==null)throw new Exception(T.NoDisplay);
    var pt=new System.Drawing.Point(target.Bounds.Left+20,target.Bounds.Top+20);
@@ -83,7 +83,15 @@ class Access {
    if(a==null)throw new Exception(T.Unavailable);
    if(Window()!=h)throw new Exception(T.Changed);
    Select(a);
-   for(int n=0;n<15;n++){Thread.Sleep(120);if(Read(root)==desired){Thread.Sleep(550);done=true;return desired;}}
+   // Dolby Access rebuilds the list on selection. Read fresh elements while
+   // waiting for confirmation, without issuing a second selection.
+   for(int n=0;n<25;n++){
+     Thread.Sleep(120);
+     if(Window()!=h)throw new Exception(T.Changed);
+     try{
+       if(Read(A.FromHandle(h))==desired){Thread.Sleep(550);done=true;return desired;}
+     }catch(ElementNotAvailableException){}catch(InvalidOperationException){}
+   }
    throw new Exception(T.Unconfirmed);
    }finally{
     if(Window()==h){

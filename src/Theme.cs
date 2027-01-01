@@ -145,9 +145,23 @@ class ActionButton:Button {
     }
 }
 class SwitchBox:CheckBox{
+    public string Symbol;
+    bool over;
+    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);over=true;Invalidate();}
+    protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);over=false;Invalidate();}
     public SwitchBox(){Cursor=Cursors.Hand;DoubleBuffered=true;}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(Skin.Panel);
+        if(Symbol!=null){
+            if(over)Skin.Round(g,ClientRectangle,8,Skin.Raised,Color.Empty);
+            Skin.Symbol(g,Symbol,16,Height/2,Checked?Skin.Accent:Skin.Muted,11);
+            Skin.Text(g,Text,Font,new Rectangle(30,0,Width-72,Height),Skin.Ink);
+            int left=Width-38,top=(Height-18)/2;
+            Skin.Round(g,new Rectangle(left,top,33,19),9,Checked?Skin.Accent:Skin.Pair(0x485368,0x99a6b6),Color.Empty);
+            using(var dot=new SolidBrush(Checked?Skin.OnAccent:Color.White))g.FillEllipse(dot,left+(Checked?17:3),top+3,12,12);
+            if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle,Skin.Ink,Skin.Panel);
+            return;
+        }
         int x=Width-44,y=(Height-22)/2;
         Skin.Round(g,new Rectangle(x,y,40,22),10,Checked?Skin.Accent:Skin.Pair(0x485368,0x99a6b6),Color.Empty);
         using(var b=new SolidBrush(Checked?Skin.OnAccent:Color.White))g.FillEllipse(b,x+(Checked?21:3),y+3,15,15);
@@ -208,7 +222,21 @@ class RulesTable:DataGridView{
         g.PixelOffsetMode=PixelOffsetMode.Default;
         using(var b=new SolidBrush((e.State&DataGridViewElementStates.Selected)!=0?Skin.Selected:Skin.Panel))g.FillRectangle(b,r);
         var ink=Skin.Ink;
-        if(e.ColumnIndex==0){
+        if(e.ColumnIndex==3){
+            var guide=GameGuide.For(Rows[e.RowIndex]);
+            Color accent=guide==null?Skin.Muted:guide.Ink;
+            int y=r.Top+r.Height/2;
+            var badge=new Rectangle(r.Left+8,y-14,r.Width-16,28);
+            bool confirmed=guide!=null&&guide.level=="official";
+            var color=confirmed?Skin.Pair(0x60E5B3,0x006647):accent;
+            if(guide!=null)Skin.Round(g,badge,8,Color.FromArgb(confirmed?40:25,color),Color.FromArgb(confirmed?100:52,color));
+            string icon=guide==null?"\uE9CE":confirmed?"\uE73E":guide.level=="hrtf"?"\uE7F6":"\uE716";
+            Skin.Symbol(g,icon,badge.Left+16,y,color,11);
+            using(var label=new Font("Segoe UI",9.25f,guide==null?FontStyle.Regular:FontStyle.Bold))
+                Skin.Text(g,T.GuideBadge(guide),label,new Rectangle(badge.Left+29,badge.Top,badge.Width-47,badge.Height),color);
+            Skin.Symbol(g,"\uE76C",badge.Right-12,y,color,8);
+            if(Focused&&CurrentCell==Rows[e.RowIndex].Cells[3])ControlPaint.DrawFocusRectangle(g,badge,color,Skin.Panel);
+        }else if(e.ColumnIndex==0){
             int id=Convert.ToInt32(Rows[e.RowIndex].Cells[1].Value);
             string icon=id==0?"\uE7FC":id==1?"\uE714":id==2?"\uE8D6":id==3?"\uE720":"\uECAA";
             Skin.Symbol(g,icon,r.Left+25,r.Top+r.Height/2,Skin.Mark(id),11);

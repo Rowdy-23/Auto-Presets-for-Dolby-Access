@@ -30,7 +30,7 @@ internal static class Updates {
     if(a.digest==null||!System.Text.RegularExpressions.Regex.IsMatch(a.digest,@"\Asha256:[0-9a-fA-F]{64}\z"))throw new InvalidDataException();
     return new Offer{version=v,hash=a.digest.Substring(7),url=Page+"/download/v"+v+"/"+filename};
  }
- static byte[] Fetch(string url,int limit){
+ internal static byte[] Fetch(string url,int limit){
     ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
     for(int i=0;i<4;i++){
        var uri=new Uri(url);
@@ -123,7 +123,7 @@ partial class Pilot {
  }
  internal async void CheckUpdates(bool interactive){
    if(checking||installing)return;
-   checking=true;UpdateButtons();
+   checking=true;UpdateButtons();RefreshGuides();
    try{
      var offer=await Task.Run(()=>Updates.Latest());
      if(tray==null||!tray.Visible)return;

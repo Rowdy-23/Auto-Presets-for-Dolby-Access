@@ -15,6 +15,7 @@ using Microsoft.Win32;
 using Timer=System.Windows.Forms.Timer;
 
 public class Rule {
+ public string SteamId;
  public string Exe;
  public string DisplayName;
  public int Profile;
@@ -25,19 +26,22 @@ public class Rule {
 public class Config {
  public string Language="en";
  public string Theme="dark";
+ public bool Background=false;
  public bool Auto=true, Restore=true, Steam=true;
  public int Delay=2;
  public Rule[] Rules;
+ public Rule[] SteamHistory=new Rule[0];
+ public string[] HiddenGames=new string[0];
  public static Config Defaults(){return new Config{Language="en",Rules=new[]{
  new Rule("mpv",1),new Rule("vlc",1),new Rule("mpc-hc64",1),new Rule("PotPlayerMini64",1),
- new Rule("Spotify",2),new Rule("AIMP",2),new Rule("foobar2000",2),
- new Rule("TslGame",0),new Rule("Cyberpunk2077",0),new Rule("witcher3",0),new Rule("cs2",0),
- new Rule("Stalker2-Win64-Shipping",0),new Rule("ReadyOrNot-Win64-Shipping",0),
- new Rule("VALORANT-Win64-Shipping",0),new Rule("helldivers2",0),new Rule("ArmaReforgerSteam",0)}};}
+ new Rule("Spotify",2),new Rule("AIMP",2),new Rule("foobar2000",2)}};}
  public static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PresetPilot");
  public static string FileName=Path.Combine(Folder,"settings.xml");
  public static Config Load(){
-  if(File.Exists(FileName))using(var f=File.OpenRead(FileName)){return (Config)new XmlSerializer(typeof(Config)).Deserialize(f);}
+  if(File.Exists(FileName))using(var f=File.OpenRead(FileName)){
+   var loaded=(Config)new XmlSerializer(typeof(Config)).Deserialize(f);
+   SteamLibrary.Migrate(loaded);return loaded;
+  }
   var c=Defaults();c.Save();return c;
  }
  public void Save(){
@@ -93,7 +97,7 @@ partial class Pilot:ApplicationContext {
        ids[id]=name;
      }
      if(id==pid)fore=name;
-     if((name==last||cfg.Rules.Any(q=>q.Exe.Equals(name,StringComparison.OrdinalIgnoreCase)))&&Access.Title(h).Length>0)active[name]=id;
+    if((name==last||cfg.Rules.Any(q=>q.Exe.Equals(name,StringComparison.OrdinalIgnoreCase)))&&Access.Title(h).Length>0)active[name]=id;
     }catch{}return true;
   },IntPtr.Zero);
   foreach(int old in gameOutputs.Keys.Where(k=>!ids.ContainsKey(k)).ToArray())gameOutputs.Remove(old);
@@ -111,7 +115,16 @@ partial class Pilot:ApplicationContext {
   from="";return -1;
  }
  public void Reset(){candidate=-9;applied=-1;last="";retry=DateTime.MinValue;manual=-1;}
- public void Choose(int m){EndPause();Reset();manual=m;if(m<0){cfg.Auto=true;cfg.Save();}else if(!busy)ClearRestore();Tick();}
+ public void Choose(int m){
+  if(busy||installing)return;
+  if(m>=0&&options!=null&&options.BackgroundPending){
+    MessageBox.Show(options,T.SaveBackground,"Atmos AutoSwitch",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+  }
+  EndPause();Reset();manual=m;
+  if(m<0){cfg.Auto=true;cfg.Save();}else ClearRestore();
+  if(options!=null)options.ModeChanged(m);
+  Tick();
+ }
  int expectedProfile=-1;
  string RestorePath {get{return Local("pending-profile.txt");}}
  void ClearRestore(){
@@ -154,8 +167,9 @@ partial class Pilot:ApplicationContext {
   if(manual>=0){from=T.Manual;want=manual;}
   else if(cfg.Auto)want=Match();else {gameOutputs.Clear();if(spatial.Active){if(DateTime.UtcNow>=retry)SwitchSound(0,Guid.Empty);return;}Status(T.Disabled);return;}
   bool returning=want<0;
-  if(requestedMode==0)sessionDevice=Guid.Empty;
-  if(requestedMode!=0){
+  bool pin=cfg.Background&&manual<0&&!returning&&matchedPid>0;
+  if(requestedMode==0&&!pin)sessionDevice=Guid.Empty;
+  if(requestedMode!=0||pin){
     try{
       var output=Spatial.DefaultDevice();
       if(!AcceptDevice(matchedPid,output)){
@@ -184,9 +198,9 @@ partial class Pilot:ApplicationContext {
   if(want<0||want>=Access.Keys.Length)return;
   if(applied==want&&(knownProfile<0||knownProfile==want||!returning)){
     if(returning)ClearRestore();
-    Status(from+"  →  "+Access.Names[want]);return;
+    Status(from+"  →  "+Access.Names[cfg.Background&&knownProfile>=0?knownProfile:want]);return;
   }
-  if(Access.Window()==IntPtr.Zero)Status(T.Launching);
+  if(!cfg.Background&&Access.Window()==IntPtr.Zero)Status(T.Launching);
   Apply(want,returning,from);
  }
  void SoundError(Exception ex){
@@ -207,17 +221,21 @@ partial class Pilot:ApplicationContext {
   Guid applyDevice=Guid.Empty;
   try{applyDevice=Spatial.DefaultDevice();}catch{}
   try{
-    int result=await Task.Run(()=>Access.Set(goal,x=>{
+    bool backgroundMode=cfg.Background;
+    Action<int> capture=x=>{
       if(returning||remember){
         if(Spatial.DefaultDevice()!=applyDevice||(returning&&applyDevice!=profileDevice))throw new IOException(T.ChangedOutput);
         if(remember)RememberRestore(applyDevice,x,goal);
       }
-    },returning?expectedProfile:-1));
+    };
+    int expected=returning?expectedProfile:-1;
+    if(backgroundMode&&!returning&&sessionDevice!=Guid.Empty&&sessionDevice!=applyDevice)throw new IOException(T.ChangedOutput);
+    int result=await Task.Run(()=>backgroundMode?BackgroundProfiles.Set(applyDevice,goal,capture,expected):Access.Set(goal,capture,expected));
     ConfirmProfile(result);
     if(returning||manual>=0||!cfg.Restore)ClearRestore();
     applied=stamp==candidate?result:-1;
     Status(source+"  →  "+Access.Names[result]);
-  }catch(Exception e){Status(T.Error+e.Message);retry=DateTime.UtcNow.AddMinutes(2);}
+  }catch(Exception e){Status(T.Error+e.Message);retry=DateTime.UtcNow.AddSeconds(cfg.Background?6:120);}
   finally{busy=false;}
  }
  public void LanguageChanged(){
@@ -226,6 +244,12 @@ partial class Pilot:ApplicationContext {
   items[0].Text=T.Settings;items[1].Text=T.Automatic;items[items.Count-1].Text=T.Exit;
   for(int i=0;i<7;i++)items[3+i].Text=Access.Names[i];
   Status(applied>=0?(manual>=0?T.Manual:from)+"  →  "+Access.Names[applied]:(cfg.Auto?T.Idle:T.Disabled));
+ }
+ internal void SettingsClosed(Options closed){
+  // LanguageChanged and background probes may immediately refresh the status.
+  // Detach the closed form before either can reach its disposed tooltip.
+  if(options==closed)options=null;
+  T.Use(cfg.Language);Skin.Night=Skin.Dark(cfg.Theme);StyleMenu();LanguageChanged();
  }
  public void Settings(){
   var screen=Target();if(screen==null){Status(T.NoDisplay);return;}
@@ -250,7 +274,8 @@ partial class Pilot:ApplicationContext {
  }
  public Pilot(bool show,bool explain=false){
   cfg=Config.Load();Skin.Night=Skin.Dark(cfg.Theme);T.Use(cfg.Language);status=T.Idle;
-  LoadIdleProfile();
+  if(cfg.Background){int actual=BackgroundProfiles.Read();if(actual>=0)ConfirmProfile(actual);}
+  else LoadIdleProfile();
   LoadRestore();
   var menu=new ContextMenuStrip();menu.Font=new Font("Segoe UI",10);
   var edit=menu.Items.Add(T.Settings,null,(s,e)=>Settings());
@@ -272,6 +297,7 @@ partial class Pilot:ApplicationContext {
   noticePending=explain&&!File.Exists(NoticeFile);
   if(show)Settings();
   else if(noticePending)tray.ShowBalloonTip(10000,"Atmos AutoSwitch",T.Notice,ToolTipIcon.Info);
+  if(explain&&cfg.Steam)ScanSteam(false);
  }
  static EventWaitHandle signal;
  [STAThread]static void Main(string[] args){
@@ -301,7 +327,7 @@ internal sealed class SwitchNotice:Form {
  }
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);Skin.Caption(Handle);}
 }
-class Options:Form {
+partial class Options:Form {
  public Size PreferredWindow {get; private set;}
  Pilot app; Label status,profileStatus;
  sealed class StatusLabel:Label {
@@ -310,7 +336,10 @@ class Options:Form {
    }
  }
  string displayedStatus;
- CheckBox auto,restore,steam,start;
+ CheckBox auto,restore,steam,start,background;
+ Label setupState;
+ bool calibrated;
+ DateTime checkSetup;
  Stepper delay; DataGridView grid;
  readonly ToolTip tips=new ToolTip();
  readonly string[] modes={"dark","light","system"};
@@ -336,6 +365,11 @@ class Options:Form {
  public void UpdateIndicators(){
    RefreshPause();
    if(IsDisposed)return;
+   if(!app.busy&&setupState!=null&&DateTime.UtcNow>=checkSetup){
+     checkSetup=DateTime.UtcNow.AddSeconds(6);
+     calibrated=BackgroundProfiles.Ready();
+     setupState.Text=calibrated?T.ReadyProfiles:T.NeedSetup;
+   }
    try{
      bool on=Spatial.Read(Spatial.DefaultDevice())==Spatial.Dolby;
      atmosState.ShowState(on,T.AtmosState(on));
@@ -344,12 +378,13 @@ class Options:Form {
  protected override void OnPaint(PaintEventArgs e){
   base.OnPaint(e);var g=e.Graphics;
   g.TranslateTransform(AutoScrollPosition.X,AutoScrollPosition.Y);
-  Skin.Round(g,new Rectangle(24,158,832,108),13,Skin.Panel,Skin.Line);
+  Skin.Round(g,new Rectangle(24,158,832,52),12,Skin.Panel,Skin.Line);
   using(var p=new Pen(Skin.Line)){
-    g.DrawLine(p,440,173,440,251);g.DrawLine(p,44,212,418,212);g.DrawLine(p,462,212,836,212);
+    for(int x=232;x<856;x+=208)g.DrawLine(p,x,172,x,196);
     g.DrawLine(p,24,701,856,701);
   }
-  Skin.Round(g,new Rectangle(24,323,832,312),11,Skin.Panel,Skin.Line);
+  Skin.Round(g,new Rectangle(24,323,832,257),11,Skin.Panel,Skin.Line);
+  Skin.Round(g,new Rectangle(24,588,832,50),12,Skin.Panel,Skin.Line);
   Skin.Symbol(g,"\uE946",36,734,Skin.Accent,13);
   g.DrawIcon(headerIcon,new Rectangle(24,22,48,48));
   using(var b=new SolidBrush(auto.Checked?Skin.Accent:Skin.Muted))g.FillEllipse(b,90,61,10,10);
@@ -363,6 +398,7 @@ class Options:Form {
    versionLabel.ForeColor=Skin.Pair(0x707C8F,0x7D8898);
    status.ForeColor=Skin.Ink;profileStatus.ForeColor=Skin.Accent;
    hint.ForeColor=Skin.Ink;count.ForeColor=Skin.Accent;
+   setupState.BackColor=Skin.Panel;setupState.ForeColor=Skin.Muted;
    heading.Width=TextRenderer.MeasureText(T.Rules,heading.Font).Width+3;
    count.Location=new Point(heading.Right+9,281);
    count.BackColor=Skin.Selected;
@@ -421,8 +457,41 @@ class Options:Form {
   var b=new ActionButton{Text=get(),Primary=primary,Location=new Point(x,y),Size=new Size(w,38)};
   b.Click+=(o,e)=>click();Controls.Add(b);translate.Add(()=>b.Text=get());return b;
  }
+ readonly ActionButton[] quick=new ActionButton[8];
+ internal bool BackgroundPending {get{return background.Checked&&!app.cfg.Background;}}
+ CheckBox Compact(int i,string icon,bool value){
+   var b=new SwitchBox{Symbol=icon,Bounds=new Rectangle(30+i*208,165,196,38),Font=new Font("Segoe UI",9.25f),Checked=value};
+   Action label=()=>{b.Text=T.QuickLabels[i];b.AccessibleName=T.QuickHints[i];tips.SetToolTip(b,b.AccessibleName);};
+   label();translate.Add(label);Controls.Add(b);return b;
+ }
+ internal void ModeChanged(int selected){
+   if(selected<0)auto.Checked=true;
+   RefreshQuick();
+ }
+ void RefreshQuick(){
+   for(int i=0;i<quick.Length;i++){
+    var b=quick[i];if(b==null)continue;
+    bool selected=!app.OnPause&&(i==0?app.manual<0&&app.cfg.Auto:app.manual==i-1);
+    if(b.Primary!=selected){b.Primary=selected;b.Invalidate();}
+    b.Enabled=!app.busy;
+   }
+ }
+ void QuickButtons(){
+   int x=24;
+   for(int i=0;i<8;i++){
+    int preset=i-1;
+    int width=i<5?94:104;
+    var b=(ActionButton)Btn(()=>T.QuickName(preset),x,222,width,false,()=>app.Choose(preset));
+    b.Font=new Font("Segoe UI Semibold",10);
+    Action label=()=>{b.AccessibleName=preset<0?T.Automatic:T.Profiles[preset];tips.SetToolTip(b,b.AccessibleName);};
+    label();translate.Add(label);quick[i]=b;x+=width+7;
+   }
+   quick[7].Width=856-quick[7].Left;
+   RefreshQuick();
+ }
  public void RefreshStatus(){
    if(IsDisposed)return;
+   RefreshQuick();
    RefreshPause();
    string value=app.DisplayStatus??"";
    if(displayedStatus==value)return;
@@ -439,8 +508,9 @@ class Options:Form {
    profileStatus.Text=target;profileStatus.Visible=split>=0;
    tips.SetToolTip(status,value);tips.SetToolTip(profileStatus,value);
  }
- void Add(string exe,int id,string title=null,int atmosphere=0){
+ void Add(string exe,int id,string title=null,int atmosphere=0,string steamId=null){
   int index=grid.Rows.Add(exe,id,atmosphere==1||atmosphere==2?atmosphere:0);
+  grid.Rows[index].Tag=steamId;
   var cell=grid.Rows[index].Cells[0];
   cell.Tag=title;cell.ToolTipText=exe+".exe";
  }
@@ -452,6 +522,7 @@ class Options:Form {
    spatial.DisplayMember="Name";spatial.ValueMember="Id";
    spatial.DataSource=T.AtmosModes.Select((n,i)=>new {Id=i,Name=n}).ToList();
    grid.Columns[0].HeaderText=T.App;col.HeaderText=T.Profile;
+   grid.Columns[3].HeaderText=T.SupportHeading;
  }
  void ChangeLanguage(){
    if(language.SelectedIndex<0)return;
@@ -463,20 +534,24 @@ class Options:Form {
  }
  void Save(){
   try{
+   if(app.busy||(background.Checked!=app.cfg.Background&&!app.CanSetup))throw new Exception(T.WaitIdle);
+   if(background.Checked&&!app.cfg.Background&&!BackgroundProfiles.Ready())throw new Exception(T.NeedSetup);
    grid.EndEdit();var rules=new List<Rule>();var known=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
    foreach(DataGridViewRow row in grid.Rows){
     var n=Pilot.Normalize(Convert.ToString(row.Cells[0].Value).Trim());
     if(n.Length==0||n.IndexOfAny(Path.GetInvalidFileNameChars())>=0||!known.Add(n))throw new Exception(T.InvalidExe);
     int i=row.Cells[1].Value is int?(int)row.Cells[1].Value:-1;
     if(i<0)throw new Exception(T.MissingProfile);
-    rules.Add(new Rule(n,i){Atmos=Convert.ToInt32(row.Cells[2].Value),DisplayName=Titles.Saved(n,row.Cells[0].Tag as string)});
+    rules.Add(new Rule(n,i){SteamId=row.Tag as string,Atmos=Convert.ToInt32(row.Cells[2].Value),DisplayName=Titles.Saved(n,row.Cells[0].Tag as string)});
    }
-   var c=new Config{Theme=modes[mode],Language=T.Codes[language.SelectedIndex],Rules=rules.ToArray(),Auto=auto.Checked,Restore=restore.Checked,Steam=steam.Checked,Delay=(int)delay.Value};
+   var c=new Config{Background=background.Checked,Theme=modes[mode],Language=T.Codes[language.SelectedIndex],Rules=rules.ToArray(),Auto=auto.Checked,Restore=restore.Checked,Steam=steam.Checked,Delay=(int)delay.Value};
+   c.HiddenGames=hiddenGames.ToArray();c.SteamHistory=app.cfg.SteamHistory;
    using(var k=Registry.CurrentUser.CreateSubKey(Run)){
     if(start.Checked)k.SetValue("PresetPilot","\""+Application.ExecutablePath+"\" /tray");
     else if(k.GetValue("PresetPilot")!=null)k.DeleteValue("PresetPilot",false);
    }
-   c.Save();app.cfg=c;app.Reset();Close();
+   int selected=auto.Checked&&!app.cfg.Auto?-1:app.manual;
+   c.Save();app.cfg=c;app.Reset();app.manual=selected;app.RefreshMode();Close();
   }catch(Exception e){MessageBox.Show(this,e.Message,"Atmos AutoSwitch");}
  }
  public Options(Pilot p){
@@ -501,12 +576,15 @@ class Options:Form {
    language.Items.AddRange(T.Labels);language.Items[0]=T.System;
    language.SelectedIndex=Math.Max(0,Array.IndexOf(T.Codes,c.Language));Controls.Add(language);
    language.DrawItem+=DrawLanguage;tips.SetToolTip(language,T.Language);
-   auto=Box(()=>T.Switch,45,166,c.Auto);
+   auto=Compact(0,"\uE8AB",c.Auto);
    auto.CheckedChanged+=(s,e)=>Invalidate();
-   restore=Box(()=>T.Restore,463,166,c.Restore);
-   steam=Box(()=>T.Steam,45,219,c.Steam);
-   using(var k=Registry.CurrentUser.OpenSubKey(Run))start=Box(()=>T.Startup,463,219,k!=null&&k.GetValue("PresetPilot")!=null);
+   restore=Compact(1,"\uE7A7",c.Restore);
+   steam=Compact(2,"\uE7FC",c.Steam);
+   using(var k=Registry.CurrentUser.OpenSubKey(Run))start=Compact(3,"\uE7E8",k!=null&&k.GetValue("PresetPilot")!=null);
+   QuickButtons();
    heading=Txt(()=>T.Rules,21,277,247,37,14,true);
+   scanButton=Btn(()=>app.Scanning?T.Scanning:T.ScanSteam,335,280,209,false,()=>app.ScanSteam(true));
+   scanButton.Height=34;scanButton.Enabled=!app.Scanning;
    count=Txt("",270,281,36,27,9,true);count.TextAlign=ContentAlignment.MiddleCenter;count.BringToFront();
    Txt(()=>T.Delay,572,279,155,35,10).TextAlign=ContentAlignment.MiddleRight;
    delay=new Stepper{BorderStyle=BorderStyle.None,TextAlign=HorizontalAlignment.Center,Value=c.Delay,Location=new Point(779,287),Width=39};Controls.Add(delay);
@@ -514,21 +592,22 @@ class Options:Form {
    var plus=new ActionButton{Text="+",Location=new Point(823,281),Size=new Size(33,32)};
    minus.Click+=(s,e)=>delay.DownButton();plus.Click+=(s,e)=>delay.UpButton();
    Controls.Add(minus);Controls.Add(plus);
-   grid=new RulesTable{Location=new Point(27,326),Size=new Size(826,306),BorderStyle=BorderStyle.None,RowHeadersVisible=false,AllowUserToAddRows=false,AllowUserToResizeRows=false,AllowUserToResizeColumns=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,EnableHeadersVisualStyles=false,ColumnHeadersHeight=33,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing,CellBorderStyle=DataGridViewCellBorderStyle.None,ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None,EditMode=DataGridViewEditMode.EditOnKeystrokeOrF2};
-   grid.RowTemplate.Height=39;
+   grid=new RulesTable{Location=new Point(27,326),Size=new Size(826,251),BorderStyle=BorderStyle.None,RowHeadersVisible=false,AllowUserToAddRows=false,AllowUserToResizeRows=false,AllowUserToResizeColumns=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,EnableHeadersVisualStyles=false,ColumnHeadersHeight=33,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing,CellBorderStyle=DataGridViewCellBorderStyle.None,ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None,EditMode=DataGridViewEditMode.EditOnKeystrokeOrF2};
+   grid.RowTemplate.Height=36;
    grid.ColumnHeadersDefaultCellStyle.Padding=new Padding(13,0,0,0);
    grid.DefaultCellStyle.Padding=new Padding(8,0,0,0);
    grid.EditingControlShowing+=EditProfile;
    grid.CellValueChanged+=(s,e)=>{
     if(e.RowIndex<0)return;
     if(e.ColumnIndex==0){
+     RememberRemoved(grid.Rows[e.RowIndex]);
      var cell=grid.Rows[e.RowIndex].Cells[0];
      cell.Tag=null;cell.ToolTipText=Pilot.Normalize(Convert.ToString(cell.Value))+".exe";
     }
     grid.InvalidateRow(e.RowIndex);
    };
    grid.CellDoubleClick+=(s,e)=>{if(e.ColumnIndex==0&&e.RowIndex>=0)grid.BeginEdit(true);};
-   grid.CellClick+=(s,e)=>{if(e.ColumnIndex>=1&&e.RowIndex>=0&&grid.BeginEdit(true)){
+   grid.CellClick+=(s,e)=>{if(e.ColumnIndex==3){ShowGuide(e.RowIndex);return;}if(e.ColumnIndex>=1&&e.RowIndex>=0&&grid.BeginEdit(true)){
      var combo=grid.EditingControl as ComboBox;if(combo!=null)combo.DroppedDown=true;
    }};
    grid.RowsAdded+=(s,e)=>count.Text=grid.Rows.Count.ToString();
@@ -536,10 +615,12 @@ class Options:Form {
    grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=T.App,FillWeight=45,SortMode=DataGridViewColumnSortMode.NotSortable});
    grid.Columns.Add(new DataGridViewComboBoxColumn{HeaderText=T.Profile,ValueType=typeof(int),FillWeight=27,FlatStyle=FlatStyle.Flat});
    grid.Columns.Add(new DataGridViewComboBoxColumn{HeaderText="Dolby Atmos",ValueType=typeof(int),FillWeight=28,FlatStyle=FlatStyle.Flat});Controls.Add(grid);
-   Rebind();foreach(var r in c.Rules)Add(r.Exe,r.Profile,r.DisplayName,r.Atmos);
+   AddGuides();
+   hiddenGames=new HashSet<string>(c.HiddenGames);
+   Rebind();foreach(var r in c.Rules)Add(r.Exe,r.Profile,r.DisplayName,r.Atmos,r.SteamId);
    ToolButton(ToolAction.Browse,()=>T.Add,24,178,()=>{using(var f=new OpenFileDialog{Filter=T.Files+"|*.exe",Multiselect=true,RestoreDirectory=true})if(f.ShowDialog(this)==DialogResult.OK)foreach(var file in f.FileNames){string exe=Pilot.Normalize(Path.GetFileName(file));Add(exe,0,Titles.Resolve(exe,file));grid.FirstDisplayedScrollingRowIndex=grid.Rows.Count-1;}});
    ToolButton(ToolAction.Manual,()=>T.NewRow,212,196,()=>{Add("program",0);grid.CurrentCell=grid.Rows[grid.Rows.Count-1].Cells[0];grid.BeginEdit(true);});
-   var remove=ToolButton(ToolAction.Remove,()=>T.Remove,418,148,()=>{if(grid.CurrentRow!=null)grid.Rows.RemoveAt(grid.CurrentRow.Index);});
+   var remove=ToolButton(ToolAction.Remove,()=>T.Remove,418,148,()=>{if(grid.CurrentRow!=null){RememberRemoved(grid.CurrentRow);grid.Rows.RemoveAt(grid.CurrentRow.Index);}});
    remove.Enabled=grid.CurrentRow!=null;
    grid.SelectionChanged+=(s,e)=>remove.Enabled=grid.CurrentRow!=null&&grid.SelectedRows.Count>0;
    tips.SetToolTip(remove,T.RemoveHint);translate.Add(()=>tips.SetToolTip(remove,T.RemoveHint));
@@ -549,12 +630,28 @@ class Options:Form {
    pauseButton=new ActionButton{Bounds=new Rectangle(664,90,192,56),Font=new Font("Segoe UI Semibold",11)};
    pauseButton.Click+=(s,e)=>app.TogglePause(pauseButton);
    Controls.Add(pauseButton);
-   hint=Txt(()=>T.Hint,53,706,526,58,9);
+   background=Box(()=>T.Background,45,594,c.Background);
+   calibrated=BackgroundProfiles.Ready();
+   setupState=Txt(()=>calibrated?T.ReadyProfiles:T.NeedSetup,429,594,200,38,9);
+   setupState.TextAlign=ContentAlignment.MiddleCenter;
+   Action setup=async ()=>{
+     if(await app.SetupProfiles(this)&&!IsDisposed){
+       calibrated=true;setupState.Text=T.ReadyProfiles;background.Checked=true;
+       MessageBox.Show(this,T.SetupDone+(BackgroundPending?Environment.NewLine+Environment.NewLine+T.SaveBackground:""),
+         "Atmos AutoSwitch",MessageBoxButtons.OK,MessageBoxIcon.Information);
+     }
+   };
+   Btn(()=>T.Setup,634,594,210,false,setup);
+   hint=Txt(()=>BackgroundPending?T.SaveBackground:background.Checked?T.BackgroundHint:T.Hint,53,706,526,58,9);
+   background.CheckedChanged+=(s,e)=>{
+     hint.Text=BackgroundPending?T.SaveBackground:background.Checked?T.BackgroundHint:T.Hint;
+     if(background.Checked&&!BackgroundProfiles.Ready()){background.Checked=false;setup();}
+   };
    updateButton=ToolButton(ToolAction.Update,()=>app.CheckLabel,596,260,()=>app.CheckUpdates(true));
    Btn(()=>T.Cancel,590,716,120,false,()=>Close());
    Btn(()=>T.Save,720,716,136,true,Save);
    language.SelectionChangeCommitted+=(s,e)=>ChangeLanguage();
    PaintTheme();
-   FormClosed+=(s,e)=>{tips.Dispose();T.Use(app.cfg.Language);Skin.Night=Skin.Dark(app.cfg.Theme);app.StyleMenu();app.LanguageChanged();};
+   FormClosed+=(s,e)=>{try{app.SettingsClosed(this);}finally{tips.Dispose();}};
  }
 }
